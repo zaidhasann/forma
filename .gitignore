@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-electron/
+release/
+website/node_modules/
+website/.next/
+*.log
+.env
+.env.local
