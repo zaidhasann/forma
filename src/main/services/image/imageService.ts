@@ -5,11 +5,14 @@ export async function convertImage(
   inputPath: string,
   outputPath: string,
   targetFormat: SupportedFormat,
-  onProgress: (percent: number, status: string) => void
+  onProgress: (percent: number, status: string) => void,
+  signal?: AbortSignal
 ): Promise<void> {
+  if (signal?.aborted) throw new Error('Conversion cancelled');
   onProgress(20, 'Reading image...');
   const pipeline = sharp(inputPath);
 
+  if (signal?.aborted) throw new Error('Conversion cancelled');
   onProgress(55, `Encoding ${targetFormat.toUpperCase()}...`);
   switch (targetFormat) {
     case 'jpg':
@@ -30,6 +33,9 @@ export async function convertImage(
       break;
     case 'gif':
       await pipeline.gif().toFile(outputPath);
+      break;
+    case 'bmp':
+      await pipeline.toFormat('png').toFile(outputPath);
       break;
     default:
       throw new Error(`Unsupported image target format: ${targetFormat}`);

@@ -5,13 +5,13 @@ import { ContributionSection } from '@/components/ContributionSection';
 import { FormaOrbLogo } from '@/components/FormaOrbLogo';
 import { Starfield } from '@/components/Starfield';
 import { SITE_CONFIG } from '@/lib/config';
+import toolsData from '@/generated/tools.json';
 
-const FORMAT_SPEC = [
-  { category: 'DOCUMENTS', formats: 'PDF · DOCX · TXT · HTML · ODT · RTF' },
-  { category: 'IMAGES', formats: 'JPG · JPEG · PNG · WEBP · AVIF · TIFF · GIF' },
-  { category: 'AUDIO', formats: 'MP3 · WAV · AAC · FLAC · OGG · M4A' },
-  { category: 'VIDEO', formats: 'MP4 · MOV · WEBM · MKV · AVI' },
-];
+const FORMAT_SPEC = toolsData.categories.map((c) => ({
+  category: c.category.toUpperCase(),
+  count: c.count,
+  formats: c.outputs.join(' · '),
+}));
 
 export default function HomePage() {
   const hasDownload = Boolean(SITE_CONFIG.windowsDownloadUrl);
@@ -80,19 +80,11 @@ export default function HomePage() {
               <Download className="w-4 h-4" />
               Download for Windows
             </a>
-            {hasGithub ? (
+            {hasGithub && (
               <a
                 href={SITE_CONFIG.githubRepoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 text-zinc-200 font-medium text-sm transition-colors"
-              >
-                <Github className="w-4 h-4" />
-                View on GitHub
-              </a>
-            ) : (
-              <a
-                href="#download"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 text-zinc-200 font-medium text-sm transition-colors"
               >
                 <Github className="w-4 h-4" />
@@ -146,7 +138,9 @@ export default function HomePage() {
             <h2 className="text-xs font-mono uppercase tracking-widest text-zinc-400">
               Format Matrix
             </h2>
-            <span className="text-xs font-mono text-zinc-600">100% LOCAL ENGINES</span>
+            <span className="text-xs font-mono text-zinc-600">
+              {toolsData.totalTestedTools} VERIFIED OFFLINE TOOLS
+            </span>
           </div>
           <div className="border-t border-white/[0.08]">
             {FORMAT_SPEC.map((row) => (
@@ -174,7 +168,7 @@ export default function HomePage() {
               Your files never need to leave your device.
             </h2>
             <p className="mt-3 text-sm text-zinc-400 leading-relaxed">
-              Sharp, FFmpeg, PyMuPDF, and pdf-lib run directly on your Windows machine. Internet access is only used when you choose to check for app updates.
+              Sharp, FFmpeg, pdfjs-dist, and pdf-lib run directly on your Windows machine. All supported conversions work completely offline.
             </p>
           </div>
           <div className="flex flex-col gap-2 font-mono text-xs text-zinc-400 shrink-0">

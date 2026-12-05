@@ -41,7 +41,11 @@ export class ConversionManager {
       };
     }
 
+    const controller = new AbortController();
+    this.activeCancellers.set(jobId, () => controller.abort());
+
     const emitProgress = (percent: number, status: string) => {
+      if (controller.signal.aborted) return;
       const payload: ConversionProgress = { jobId, percent, status };
       window?.webContents.send('conversion:progress', payload);
     };
@@ -55,7 +59,7 @@ export class ConversionManager {
     try {
       switch (engine) {
         case 'sharp':
-          await convertImage(inputPath, outputPath, targetFormat, emitProgress);
+          await convertImage(inputPath, outputPath, targetFormat, emitProgress, controller.signal);
           break;
         case 'pdfCreate':
           await convertToPdf(inputPath, outputPath, sourceFormat, emitProgress);
@@ -69,30 +73,53 @@ export class ConversionManager {
           ) {
             throw new Error(`Unsupported PDF render target: ${targetFormat}`);
           }
-          outputPaths = await convertPdfToImage(inputPath, outputPath, targetFormat, emitProgress);
+          outputPaths = await convertPdfToImage(
+            inputPath,
+            outputPath,
+            targetFormat,
+            emitProgress,
+            {},
+            controller.signal
+          );
           break;
         case 'pdfText':
           if (targetFormat === 'html') {
-            await convertPdfToHtml(inputPath, outputPath, emitProgress);
+            await convertPdfToHtml(inputPath, outputPath, emitProgress, controller.signal);
           } else {
-            await convertPdfToText(inputPath, outputPath, emitProgress);
+            await convertPdfToText(inputPath, outputPath, emitProgress, controller.signal);
           }
           break;
         case 'pdfDocx': {
-          const res = await convertPdfToDocx(inputPath, outputPath, emitProgress);
+          const res = await convertPdfToDocx(inputPath, outputPath, emitProgress, controller.signal);
           warning = res.warning;
           break;
         }
         case 'ffmpeg':
           await convertMedia(inputPath, outputPath, targetFormat, emitProgress, (cancelFn) => {
-            this.activeCancellers.set(jobId, cancelFn);
+            this.activeCancellers.set(jobId, () => {
+              controller.abort();
+              cancelFn();
+            });
           });
           break;
         case 'document':
-          await convertDocument(inputPath, outputPath, sourceFormat, targetFormat, emitProgress);
+          await convertDocument(
+            inputPath,
+            outputPath,
+            sourceFormat,
+            targetFormat,
+            emitProgress,
+            controller.signal
+          );
           break;
         case 'libreoffice':
-          await convertWithLibreOffice(inputPath, outputPath, targetFormat, emitProgress);
+          await convertWithLibreOffice(
+            inputPath,
+            outputPath,
+            targetFormat,
+            emitProgress,
+            controller.signal
+          );
           break;
       }
 

@@ -5,107 +5,13 @@ import {
   FORMAT_DESCRIPTIONS,
   FORMAT_LABELS,
 } from '../shared/constants/formats';
+import { TOOLS_MANIFEST } from '../shared/tools/manifest';
 import {
   ConversionEngine,
   EngineAvailability,
   FormatOption,
   SupportedFormat,
 } from '../shared/types/conversion';
-
-interface ConversionRule {
-  target: SupportedFormat;
-  engine: ConversionEngine;
-}
-
-const IMAGE_TARGETS: SupportedFormat[] = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'tiff', 'gif'];
-const AUDIO_TARGETS: SupportedFormat[] = ['mp3', 'wav', 'aac', 'flac', 'ogg', 'm4a'];
-const VIDEO_TARGETS: SupportedFormat[] = ['mp4', 'mov', 'webm', 'mkv', 'avi', 'gif', 'mp3', 'wav'];
-
-function imageRules(source: SupportedFormat): ConversionRule[] {
-  return [
-    ...IMAGE_TARGETS.filter((t) => t !== source).map((target) => ({
-      target,
-      engine: 'sharp' as ConversionEngine,
-    })),
-    { target: 'pdf', engine: 'pdfCreate' },
-  ];
-}
-
-function audioRules(source: SupportedFormat): ConversionRule[] {
-  return AUDIO_TARGETS.filter((t) => t !== source).map((target) => ({
-    target,
-    engine: 'ffmpeg' as ConversionEngine,
-  }));
-}
-
-function videoRules(source: SupportedFormat): ConversionRule[] {
-  return VIDEO_TARGETS.filter((t) => t !== source).map((target) => ({
-    target,
-    engine: 'ffmpeg' as ConversionEngine,
-  }));
-}
-
-const CONVERSION_MAP: Partial<Record<SupportedFormat, ConversionRule[]>> = {
-  jpg: imageRules('jpg'),
-  jpeg: imageRules('jpeg'),
-  png: imageRules('png'),
-  webp: imageRules('webp'),
-  avif: imageRules('avif'),
-  tiff: imageRules('tiff'),
-  gif: imageRules('gif'),
-  svg: imageRules('svg'),
-  pdf: [
-    { target: 'docx', engine: 'pdfDocx' },
-    { target: 'jpg', engine: 'pdfRender' },
-    { target: 'png', engine: 'pdfRender' },
-    { target: 'webp', engine: 'pdfRender' },
-    { target: 'txt', engine: 'pdfText' },
-    { target: 'html', engine: 'pdfText' },
-  ],
-  docx: [
-    { target: 'pdf', engine: 'libreoffice' },
-    { target: 'txt', engine: 'document' },
-    { target: 'html', engine: 'document' },
-    { target: 'rtf', engine: 'libreoffice' },
-    { target: 'odt', engine: 'libreoffice' },
-  ],
-  xlsx: [
-    { target: 'pdf', engine: 'libreoffice' },
-    { target: 'html', engine: 'libreoffice' },
-  ],
-  pptx: [{ target: 'pdf', engine: 'libreoffice' }],
-  rtf: [
-    { target: 'pdf', engine: 'libreoffice' },
-    { target: 'docx', engine: 'libreoffice' },
-    { target: 'txt', engine: 'libreoffice' },
-  ],
-  odt: [
-    { target: 'pdf', engine: 'libreoffice' },
-    { target: 'docx', engine: 'libreoffice' },
-    { target: 'txt', engine: 'libreoffice' },
-  ],
-  txt: [
-    { target: 'pdf', engine: 'pdfCreate' },
-    { target: 'docx', engine: 'document' },
-    { target: 'html', engine: 'document' },
-  ],
-  html: [
-    { target: 'txt', engine: 'document' },
-    { target: 'pdf', engine: 'libreoffice' },
-    { target: 'docx', engine: 'libreoffice' },
-  ],
-  mp3: audioRules('mp3'),
-  wav: audioRules('wav'),
-  aac: audioRules('aac'),
-  flac: audioRules('flac'),
-  ogg: audioRules('ogg'),
-  m4a: audioRules('m4a'),
-  mp4: videoRules('mp4'),
-  mov: videoRules('mov'),
-  webm: videoRules('webm'),
-  mkv: videoRules('mkv'),
-  avi: videoRules('avi'),
-};
 
 export function findLibreOfficePath(): string | null {
   const envPath = process.env.LIBREOFFICE_PATH;
@@ -180,27 +86,38 @@ export function getEngineAvailability(): EngineAvailability {
 }
 
 export function getCompatibleFormats(sourceFormat: SupportedFormat): FormatOption[] {
-  const rules = CONVERSION_MAP[sourceFormat] || [];
   const availability = getEngineAvailability();
+  const seen = new Set<SupportedFormat>();
+  const options: FormatOption[] = [];
 
-  return rules
-    .filter((rule) => availability[rule.engine])
-    .map((rule) => ({
-      format: rule.target,
-      label: FORMAT_LABELS[rule.target],
-      description: FORMAT_DESCRIPTIONS[rule.target],
-      engine: rule.engine,
-      category: FORMAT_CATEGORIES[rule.target],
-    }));
+  for (const tool of TOOLS_MANIFEST) {
+    if (!tool.tested || !availability[tool.engine]) continue;
+    if (!tool.inputs.includes(sourceFormat)) continue;
+    if (seen.has(tool.output)) continue;
+    seen.add(tool.output);
+    options.push({
+      format: tool.output,
+      label: FORMAT_LABELS[tool.output],
+      description: FORMAT_DESCRIPTIONS[tool.output],
+      engine: tool.engine,
+      category: FORMAT_CATEGORIES[tool.output],
+    });
+  }
+
+  return options;
 }
 
 export function getConversionEngine(
   sourceFormat: SupportedFormat,
   targetFormat: SupportedFormat
 ): ConversionEngine | null {
-  const rules = CONVERSION_MAP[sourceFormat] || [];
-  const match = rules.find((r) => r.target === targetFormat);
-  if (!match) return null;
   const availability = getEngineAvailability();
-  return availability[match.engine] ? match.engine : null;
+  const match = TOOLS_MANIFEST.find(
+    (t) =>
+      t.tested &&
+      t.inputs.includes(sourceFormat) &&
+      t.output === targetFormat &&
+      availability[t.engine]
+  );
+  return match ? match.engine : null;
 }

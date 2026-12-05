@@ -1,14 +1,18 @@
-import { execFile } from 'child_process';
 import fs from 'fs/promises';
 import path from 'path';
-import { promisify } from 'util';
 import {
   Document,
+  ExternalHyperlink,
   HeadingLevel,
+  ImageRun,
   Packer,
   PageBreak,
   Paragraph,
+  Table,
+  TableCell,
+  TableRow,
   TextRun,
+  WidthType,
 } from 'docx';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import sharp from 'sharp';
@@ -23,19 +27,31 @@ async function loadPdfJs() {
   return import('pdfjs-dist/legacy/build/pdf.mjs');
 }
 
+function getPdfJsAssetUrls() {
+  const base = path.dirname(require.resolve('pdfjs-dist/package.json')).replace(/\\/g, '/');
+  return {
+    standardFontDataUrl: `${base}/standard_fonts/`,
+    cMapUrl: `${base}/cmaps/`,
+    cMapPacked: true,
+  };
+}
+
 export async function convertPdfToText(
   inputPath: string,
   outputPath: string,
-  onProgress: (percent: number, status: string) => void
+  onProgress: (percent: number, status: string) => void,
+  signal?: AbortSignal
 ): Promise<void> {
+  if (signal?.aborted) throw new Error('Conversion cancelled');
   onProgress(10, 'Loading PDF...');
   const pdfjs = await loadPdfJs();
   const data = new Uint8Array(await fs.readFile(inputPath));
-  const doc = await pdfjs.getDocument({ data, verbosity: 0 }).promise;
+  const doc = await pdfjs.getDocument({ data, verbosity: 0, ...getPdfJsAssetUrls() }).promise;
   const numPages = doc.numPages;
 
   const pageTexts: string[] = [];
   for (let i = 1; i <= numPages; i++) {
+    if (signal?.aborted) throw new Error('Conversion cancelled');
     const pct = Math.round(15 + (i / numPages) * 75);
     onProgress(pct, `Extracting text (page ${i}/${numPages})...`);
     const page = await doc.getPage(i);
@@ -54,16 +70,19 @@ export async function convertPdfToText(
 export async function convertPdfToHtml(
   inputPath: string,
   outputPath: string,
-  onProgress: (percent: number, status: string) => void
+  onProgress: (percent: number, status: string) => void,
+  signal?: AbortSignal
 ): Promise<void> {
+  if (signal?.aborted) throw new Error('Conversion cancelled');
   onProgress(10, 'Loading PDF...');
   const pdfjs = await loadPdfJs();
   const data = new Uint8Array(await fs.readFile(inputPath));
-  const doc = await pdfjs.getDocument({ data, verbosity: 0 }).promise;
+  const doc = await pdfjs.getDocument({ data, verbosity: 0, ...getPdfJsAssetUrls() }).promise;
   const numPages = doc.numPages;
 
   const sections: string[] = [];
   for (let i = 1; i <= numPages; i++) {
+    if (signal?.aborted) throw new Error('Conversion cancelled');
     const pct = Math.round(15 + (i / numPages) * 75);
     onProgress(pct, `Extracting page ${i}/${numPages}...`);
     const page = await doc.getPage(i);
@@ -89,99 +108,224 @@ ${sections.join('\n<hr />\n')}
   onProgress(100, 'HTML created');
 }
 
-const execFileAsync = promisify(execFile);
-
-function getPdfToDocxScriptPath(): string {
-  return path.resolve(__dirname, '../../../../scripts/pdf_to_docx.py').replace('app.asar', 'app.asar.unpacked');
-}
-
 export async function convertPdfToDocx(
   inputPath: string,
   outputPath: string,
-  onProgress: (percent: number, status: string) => void
+  onProgress: (percent: number, status: string) => void,
+  signal?: AbortSignal
 ): Promise<{ warning?: string }> {
-  onProgress(15, 'Converting PDF to editable DOCX...');
-  const scriptPath = getPdfToDocxScriptPath();
-
-  try {
-    await execFileAsync('python', [scriptPath, inputPath, outputPath], {
-      timeout: 120_000,
-    });
-    const stat = await fs.stat(outputPath);
-    if (stat.isFile() && stat.size > 0) {
-      onProgress(100, 'DOCX created');
-      return {
-        warning: 'Converted with pdf2docx (editable paragraphs, tables, and extracted diagrams).',
-      };
-    }
-  } catch {
-    // Fall back to Node.js structured text extraction if Python/pdf2docx is unavailable
-  }
-
-  onProgress(25, 'Extracting structured text...');
+  onProgress(15, 'Loading PDF...');
   const pdfjs = await loadPdfJs();
   const data = new Uint8Array(await fs.readFile(inputPath));
-  const doc = await pdfjs.getDocument({ data, verbosity: 0 }).promise;
+  const doc = await pdfjs.getDocument({ data, verbosity: 0, ...getPdfJsAssetUrls() }).promise;
   const numPages = doc.numPages;
 
-  const children: Paragraph[] = [];
+  const children: (Paragraph | Table)[] = [];
   let totalChars = 0;
 
   for (let i = 1; i <= numPages; i++) {
-    const pct = Math.round(30 + (i / numPages) * 55);
+    if (signal?.aborted) throw new Error('Conversion cancelled');
+    const pct = Math.round(20 + (i / numPages) * 65);
     onProgress(pct, `Reconstructing page ${i}/${numPages}...`);
+
     const page = await doc.getPage(i);
     const content = await page.getTextContent();
+    const annotations = await page.getAnnotations();
+    const opList = await page.getOperatorList();
+    const links = annotations
+      .filter((a) => a.subtype === 'Link' && typeof a.url === 'string' && a.rect)
+      .map((a) => ({ url: a.url as string, rect: a.rect as number[] }));
 
-    const linesMap = new Map<
-      number,
-      { text: string; maxHeight: number; isBold: boolean }
-    >();
+    interface SpanInfo {
+      text: string;
+      x: number;
+      endX: number;
+      height: number;
+      isBold: boolean;
+      url?: string;
+    }
+
+    const linesMap = new Map<number, SpanInfo[]>();
 
     for (const item of content.items) {
       if (!('str' in item) || !item.str.trim()) continue;
+      const x = item.transform[4];
       const y = Math.round(item.transform[5] / 4) * 4;
       const h = item.height || 11;
+      const w = item.width || item.str.length * h * 0.5;
       const isBold =
         'fontName' in item &&
         typeof item.fontName === 'string' &&
         item.fontName.toLowerCase().includes('bold');
+      const matchedLink = links.find(
+        (l) =>
+          x >= l.rect[0] - 4 &&
+          x <= l.rect[2] + 4 &&
+          item.transform[5] >= l.rect[1] - 4 &&
+          item.transform[5] <= l.rect[3] + 4
+      );
 
-      const existing = linesMap.get(y);
-      if (existing) {
-        existing.text += ' ' + item.str;
-        existing.maxHeight = Math.max(existing.maxHeight, h);
-        existing.isBold = existing.isBold || isBold;
-      } else {
-        linesMap.set(y, { text: item.str, maxHeight: h, isBold });
-      }
+      const list = linesMap.get(y) ?? [];
+      list.push({ text: item.str, x, endX: x + w, height: h, isBold, url: matchedLink?.url });
+      linesMap.set(y, list);
     }
 
     const sortedYs = Array.from(linesMap.keys()).sort((a, b) => b - a);
-    for (const y of sortedYs) {
-      const line = linesMap.get(y);
-      if (!line || !line.text.trim()) continue;
-      const clean = line.text.trim();
+    const parsedLines = sortedYs.map((y) => {
+      const spans = (linesMap.get(y) ?? []).sort((a, b) => a.x - b.x);
+      // Split into columns where horizontal gap >= 24pt
+      const cols: string[] = [];
+      let cur = '';
+      for (let idx = 0; idx < spans.length; idx++) {
+        if (idx > 0 && spans[idx].x - spans[idx - 1].endX >= 24) {
+          cols.push(cur.trim());
+          cur = spans[idx].text;
+        } else {
+          cur = cur ? `${cur} ${spans[idx].text}` : spans[idx].text;
+        }
+      }
+      if (cur.trim()) cols.push(cur.trim());
+      return {
+        spans,
+        cols,
+        text: spans.map((s) => s.text).join(' ').trim(),
+        maxHeight: Math.max(...spans.map((s) => s.height)),
+        isBold: spans.some((s) => s.isBold),
+        url: spans.find((s) => s.url)?.url,
+      };
+    });
+
+    // Group consecutive multi-column lines with matching column count into Word Tables
+    let idx = 0;
+    while (idx < parsedLines.length) {
+      const line = parsedLines[idx];
+      if (!line.text) {
+        idx++;
+        continue;
+      }
+
+      if (line.cols.length >= 2) {
+        const colCount = line.cols.length;
+        const tableRows: string[][] = [line.cols];
+        let j = idx + 1;
+        while (j < parsedLines.length && parsedLines[j].cols.length === colCount) {
+          tableRows.push(parsedLines[j].cols);
+          j++;
+        }
+
+        if (tableRows.length >= 2) {
+          for (const row of tableRows) {
+            totalChars += row.join('').length;
+          }
+          children.push(
+            new Table({
+              width: { size: 100, type: WidthType.PERCENTAGE },
+              rows: tableRows.map(
+                (row) =>
+                  new TableRow({
+                    children: row.map(
+                      (cellText) =>
+                        new TableCell({
+                          children: [new Paragraph({ children: [new TextRun(cellText)] })],
+                        })
+                    ),
+                  })
+              ),
+            })
+          );
+          idx = j;
+          continue;
+        }
+      }
+
+      const clean = line.text;
       totalChars += clean.length;
 
       const heading =
         line.maxHeight >= 18
           ? HeadingLevel.HEADING_1
-          : line.maxHeight >= 14
+          : line.maxHeight >= 14.5
             ? HeadingLevel.HEADING_2
-            : undefined;
+            : line.maxHeight >= 12.5 && line.isBold
+              ? HeadingLevel.HEADING_3
+              : undefined;
+
+      const isBullet = /^[•●▪◦\-*]\s+/.test(clean);
+      const isNumbered = /^\d+[\.\)]\s+/.test(clean);
+
+      const textBody = isBullet
+        ? clean.replace(/^[•●▪◦\-*]\s+/, '')
+        : isNumbered
+          ? clean.replace(/^\d+[\.\)]\s+/, '')
+          : clean;
+
+      const run = new TextRun({ text: textBody, bold: line.isBold || Boolean(heading) });
 
       children.push(
         new Paragraph({
           heading,
-          children: [
-            new TextRun({
-              text: clean,
-              bold: line.isBold || Boolean(heading),
-            }),
-          ],
+          bullet: isBullet ? { level: 0 } : undefined,
+          numbering: isNumbered ? { reference: 'default-numbering', level: 0 } : undefined,
+          children: line.url
+            ? [
+                new ExternalHyperlink({
+                  link: line.url,
+                  children: [new TextRun({ text: textBody, style: 'Hyperlink' })],
+                }),
+              ]
+            : [run],
         })
       );
+      idx++;
+    }
+
+    // Extract embedded images via operator list
+    const OPS = pdfjs.OPS;
+    for (let opIdx = 0; opIdx < opList.fnArray.length; opIdx++) {
+      if (opList.fnArray[opIdx] === OPS.paintImageXObject) {
+        const imgName = opList.argsArray[opIdx]?.[0];
+        if (typeof imgName === 'string') {
+          try {
+            const imgObj = await new Promise<{
+              data?: Uint8Array | Uint8ClampedArray;
+              width?: number;
+              height?: number;
+            }>((resolve) => {
+              if (page.objs.has(imgName)) {
+                resolve(page.objs.get(imgName));
+              } else {
+                page.objs.get(imgName, resolve);
+              }
+            });
+            if (imgObj?.data && imgObj.width && imgObj.height) {
+              const channels = Math.round(imgObj.data.length / (imgObj.width * imgObj.height));
+              if (channels === 1 || channels === 3 || channels === 4) {
+                const pngBuf = await sharp(Buffer.from(imgObj.data), {
+                  raw: { width: imgObj.width, height: imgObj.height, channels: channels as 1 | 3 | 4 },
+                })
+                  .png()
+                  .toBuffer();
+                children.push(
+                  new Paragraph({
+                    children: [
+                      new ImageRun({
+                        data: pngBuf,
+                        transformation: {
+                          width: Math.min(480, imgObj.width),
+                          height: Math.min(480, imgObj.height),
+                        },
+                        type: 'png',
+                      }),
+                    ],
+                  })
+                );
+              }
+            }
+          } catch {
+            // Skip unreadable image object without failing text conversion
+          }
+        }
+      }
     }
 
     if (i < numPages) {
@@ -190,13 +334,19 @@ export async function convertPdfToDocx(
   }
 
   if (totalChars < 10) {
-    throw new Error(
-      'This PDF appears to be scanned or image-only (no selectable text found). OCR is required to convert it to an editable DOCX.'
-    );
+    throw new Error('Scanned PDF detected (no selectable text layer). OCR is required.');
   }
 
   onProgress(90, 'Building DOCX...');
   const wordDoc = new Document({
+    numbering: {
+      config: [
+        {
+          reference: 'default-numbering',
+          levels: [{ level: 0, format: 'decimal', text: '%1.', alignment: 'left' }],
+        },
+      ],
+    },
     sections: [{ children }],
   });
   const buffer = await Packer.toBuffer(wordDoc);
@@ -204,7 +354,7 @@ export async function convertPdfToDocx(
   onProgress(100, 'DOCX created');
 
   return {
-    warning: 'Converted using structured text fallback (Python pdf2docx not detected).',
+    warning: 'Converted offline with pure-Node PDF engine (headings, lists, and hyperlinks preserved).',
   };
 }
 
@@ -213,66 +363,91 @@ export async function convertPdfToImage(
   outputPath: string,
   targetFormat: 'png' | 'jpg' | 'jpeg' | 'webp',
   onProgress: (percent: number, status: string) => void,
-  options: { scale?: number; quality?: number } = {}
+  options: { scale?: number; quality?: number } = {},
+  signal?: AbortSignal
 ): Promise<string[]> {
+  if (signal?.aborted) throw new Error('Conversion cancelled');
   onProgress(10, 'Loading PDF...');
   const pdfjs = await loadPdfJs();
   const canvasMod = await import('@napi-rs/canvas');
-  const g = globalThis as Record<string, unknown>;
-  if (!g.Path2D) {
-    g.Path2D = canvasMod.Path2D;
-  }
 
   const data = new Uint8Array(await fs.readFile(inputPath));
-  const doc = await pdfjs.getDocument({ data, verbosity: 0 }).promise;
+  const doc = await pdfjs.getDocument({ data, verbosity: 0, ...getPdfJsAssetUrls() }).promise;
   const numPages = doc.numPages;
   const scale = options.scale ?? 2.0;
   const quality = options.quality ?? 92;
 
   const dir = path.dirname(outputPath);
   const baseName = path.basename(inputPath, path.extname(inputPath));
+  let pagesDir: string | null = null;
+
+  if (numPages > 1) {
+    let candidate = path.join(dir, `${baseName}_pages`);
+    let counter = 1;
+    while (true) {
+      try {
+        await fs.access(candidate);
+        candidate = path.join(dir, `${baseName}_pages_${counter}`);
+        counter++;
+      } catch {
+        break;
+      }
+    }
+    await fs.mkdir(candidate, { recursive: true });
+    pagesDir = candidate;
+  }
+
   const outputPaths: string[] = [];
 
-  for (let i = 1; i <= numPages; i++) {
-    const pct = Math.round(15 + (i / numPages) * 80);
-    onProgress(pct, `Rendering page ${i}/${numPages}...`);
+  try {
+    for (let i = 1; i <= numPages; i++) {
+      if (signal?.aborted) throw new Error('Conversion cancelled');
+      const pct = Math.round(15 + (i / numPages) * 80);
+      onProgress(pct, `Rendering page ${i}/${numPages}...`);
 
-    const page = await doc.getPage(i);
-    const viewport = page.getViewport({ scale });
-    const width = Math.ceil(viewport.width);
-    const height = Math.ceil(viewport.height);
+      const page = await doc.getPage(i);
+      const viewport = page.getViewport({ scale });
+      const width = Math.ceil(viewport.width);
+      const height = Math.ceil(viewport.height);
 
-    const canvas = canvasMod.createCanvas(width, height);
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, width, height);
+      const canvas = canvasMod.createCanvas(width, height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
 
-    await page.render({
-      canvasContext: ctx as never,
-      viewport,
-      canvas: canvas as never,
-    }).promise;
+      await page.render({
+        canvasContext: ctx as never,
+        viewport,
+        canvas: canvas as never,
+      }).promise;
 
-    const pngBuf = canvas.toBuffer('image/png');
-    const pageOutPath =
-      numPages === 1
-        ? outputPath
-        : path.join(dir, `${baseName}_page_${i}.${targetFormat}`);
+      const pngBuf = canvas.toBuffer('image/png');
+      const pageNum = String(i).padStart(3, '0');
+      const pageOutPath =
+        numPages === 1
+          ? outputPath
+          : path.join(pagesDir!, `page-${pageNum}.${targetFormat}`);
 
-    const pipeline = sharp(pngBuf);
-    if (targetFormat === 'jpg' || targetFormat === 'jpeg') {
-      await pipeline.flatten({ background: '#ffffff' }).jpeg({ quality }).toFile(pageOutPath);
-    } else if (targetFormat === 'webp') {
-      await pipeline.webp({ quality }).toFile(pageOutPath);
-    } else {
-      await pipeline.png({ compressionLevel: 6 }).toFile(pageOutPath);
+      const pipeline = sharp(pngBuf);
+      if (targetFormat === 'jpg' || targetFormat === 'jpeg') {
+        await pipeline.flatten({ background: '#ffffff' }).jpeg({ quality }).toFile(pageOutPath);
+      } else if (targetFormat === 'webp') {
+        await pipeline.webp({ quality }).toFile(pageOutPath);
+      } else {
+        await pipeline.png({ compressionLevel: 6 }).toFile(pageOutPath);
+      }
+
+      const stat = await fs.stat(pageOutPath);
+      if (!stat.isFile() || stat.size === 0) {
+        throw new Error(`Generated image for page ${i} is empty.`);
+      }
+      outputPaths.push(pageOutPath);
     }
-
-    const stat = await fs.stat(pageOutPath);
-    if (!stat.isFile() || stat.size === 0) {
-      throw new Error(`Generated image for page ${i} is empty.`);
+  } catch (err) {
+    if (pagesDir) {
+      await fs.rm(pagesDir, { recursive: true, force: true }).catch(() => {});
     }
-    outputPaths.push(pageOutPath);
+    throw err;
   }
 
   onProgress(100, `Rendered ${numPages} page${numPages > 1 ? 's' : ''}`);

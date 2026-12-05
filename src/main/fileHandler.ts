@@ -1,9 +1,6 @@
 import fs from 'fs/promises';
 import path from 'path';
-import {
-  FORMAT_CATEGORIES,
-  MIME_TYPES,
-} from '../shared/constants/formats';
+import { FORMAT_CATEGORIES, MIME_TYPES } from '../shared/constants/formats';
 import { DetectedFile, SupportedFormat } from '../shared/types/conversion';
 
 const SUPPORTED_EXTENSIONS = new Set<SupportedFormat>([
@@ -11,28 +8,56 @@ const SUPPORTED_EXTENSIONS = new Set<SupportedFormat>([
   'docx',
   'xlsx',
   'pptx',
+  'rtf',
+  'odt',
   'jpg',
   'jpeg',
   'png',
   'webp',
   'avif',
+  'tiff',
+  'gif',
   'svg',
   'mp3',
   'wav',
+  'aac',
+  'flac',
+  'ogg',
+  'm4a',
+  'opus',
   'mp4',
   'mov',
   'webm',
+  'mkv',
+  'avi',
   'txt',
   'html',
 ]);
 
 interface SignatureMatch {
-  format: SupportedFormat;
+  format: SupportedFormat | null;
   verified: boolean;
+  rejected?: boolean;
+}
+
+function isValidUtf8NoNul(buf: Buffer): boolean {
+  if (buf.length === 0) return false;
+  if (buf.includes(0x00)) return false;
+  try {
+    const decoded = new TextDecoder('utf-8', { fatal: true }).decode(buf);
+    return decoded.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 function matchMagicBytes(buf: Buffer, ext: string): SignatureMatch | null {
-  if (buf.length < 4) return null;
+  if (buf.length < 4) {
+    if (isValidUtf8NoNul(buf) && ext === 'txt') {
+      return { format: 'txt', verified: true };
+    }
+    return null;
+  }
 
   // PDF: %PDF-
   if (buf.subarray(0, 5).toString('ascii') === '%PDF-') {
@@ -59,42 +84,79 @@ function matchMagicBytes(buf: Buffer, ext: string): SignatureMatch | null {
     return { format: ext === 'jpeg' ? 'jpeg' : 'jpg', verified: true };
   }
 
-  // WEBP: RIFF....WEBP
-  if (
-    buf.length >= 12 &&
-    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
-    buf.subarray(8, 12).toString('ascii') === 'WEBP'
-  ) {
-    return { format: 'webp', verified: true };
+  // GIF: GIF87a / GIF89a
+  const head6 = buf.subarray(0, 6).toString('ascii');
+  if (head6 === 'GIF87a' || head6 === 'GIF89a') {
+    return { format: 'gif', verified: true };
   }
 
-  // WAV: RIFF....WAVE
+  // TIFF: II*\0 or MM\0*
   if (
-    buf.length >= 12 &&
-    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
-    buf.subarray(8, 12).toString('ascii') === 'WAVE'
+    (buf[0] === 0x49 && buf[1] === 0x49 && buf[2] === 0x2a && buf[3] === 0x00) ||
+    (buf[0] === 0x4d && buf[1] === 0x4d && buf[2] === 0x00 && buf[3] === 0x2a)
   ) {
-    return { format: 'wav', verified: true };
+    return { format: 'tiff', verified: true };
   }
 
-  // MP3: ID3 or MPEG frame sync (FF FB / FF F3 / FF F2)
+  // BMP: BM
+  if (buf[0] === 0x42 && buf[1] === 0x4d) {
+    return { format: 'bmp', verified: true };
+  }
+
+  // RIFF containers: WEBP, WAVE, AVI
+  if (buf.length >= 12 && buf.subarray(0, 4).toString('ascii') === 'RIFF') {
+    const sub = buf.subarray(8, 12).toString('ascii');
+    if (sub === 'WEBP') return { format: 'webp', verified: true };
+    if (sub === 'WAVE') return { format: 'wav', verified: true };
+    if (sub === 'AVI ') return { format: 'avi', verified: true };
+  }
+
+  // FLAC: fLaC
+  if (buf.subarray(0, 4).toString('ascii') === 'fLaC') {
+    return { format: 'flac', verified: true };
+  }
+
+  // OGG / OPUS: OggS
+  if (buf.subarray(0, 4).toString('ascii') === 'OggS') {
+    const ascii = buf.toString('latin1', 0, Math.min(buf.length, 128));
+    if (ascii.includes('OpusHead')) {
+      return { format: 'opus', verified: true };
+    }
+    return { format: 'ogg', verified: true };
+  }
+
+  // AAC ADTS: FF F1 or FF F9
+  if (buf[0] === 0xff && (buf[1] === 0xf1 || buf[1] === 0xf9)) {
+    return { format: 'aac', verified: true };
+  }
+
+  // MP3: ID3 or MPEG frame sync
   if (
     buf.subarray(0, 3).toString('ascii') === 'ID3' ||
-    (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0)
+    (buf[0] === 0xff && (buf[1] === 0xfb || buf[1] === 0xf3 || buf[1] === 0xf2))
   ) {
     return { format: 'mp3', verified: true };
   }
 
-  // WebM: EBML header 1A 45 DF A3
+  // EBML (WebM vs MKV): 1A 45 DF A3
   if (buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) {
-    return { format: 'webm', verified: true };
+    const ebmlStr = buf.toString('latin1', 0, Math.min(buf.length, 256)).toLowerCase();
+    if (ebmlStr.includes('webm')) return { format: 'webm', verified: true };
+    if (ebmlStr.includes('matroska')) return { format: 'mkv', verified: true };
+    return { format: ext === 'mkv' ? 'mkv' : 'webm', verified: true };
   }
 
-  // ISO Base Media (MP4, MOV, AVIF): ....ftyp
+  // ISO Base Media (ftyp): AVIF, M4A, MOV, MP4, reject HEIC/HEIF
   if (buf.length >= 12 && buf.subarray(4, 8).toString('ascii') === 'ftyp') {
     const brand = buf.subarray(8, 12).toString('ascii').toLowerCase();
+    if (brand.startsWith('heic') || brand.startsWith('heix') || brand.startsWith('mif1')) {
+      return { format: null, verified: false, rejected: true };
+    }
     if (brand.startsWith('avif') || brand.startsWith('avis')) {
       return { format: 'avif', verified: true };
+    }
+    if (brand.startsWith('m4a')) {
+      return { format: 'm4a', verified: true };
     }
     if (brand.startsWith('qt')) {
       return { format: 'mov', verified: true };
@@ -102,20 +164,37 @@ function matchMagicBytes(buf: Buffer, ext: string): SignatureMatch | null {
     return { format: ext === 'mov' ? 'mov' : 'mp4', verified: true };
   }
 
-  // ZIP-based Office formats (DOCX, XLSX, PPTX): PK\x03\x04
+  // ZIP-based Office / OpenDocument formats: PK\x03\x04
   if (buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04) {
-    if (ext === 'docx' || ext === 'xlsx' || ext === 'pptx') {
+    const zipText = buf.toString('latin1', 0, Math.min(buf.length, 4096));
+    if (zipText.includes('application/vnd.oasis.opendocument.text')) {
+      return { format: 'odt', verified: true };
+    }
+    if (zipText.includes('word/')) return { format: 'docx', verified: true };
+    if (zipText.includes('xl/')) return { format: 'xlsx', verified: true };
+    if (zipText.includes('ppt/')) return { format: 'pptx', verified: true };
+    if (ext === 'docx' || ext === 'xlsx' || ext === 'pptx' || ext === 'odt') {
       return { format: ext, verified: true };
     }
   }
 
-  // Text-based formats (SVG, HTML, TXT)
-  const headText = buf.toString('utf8', 0, Math.min(buf.length, 512)).trimStart().toLowerCase();
-  if (headText.includes('<svg') || (headText.startsWith('<?xml') && ext === 'svg')) {
-    return { format: 'svg', verified: true };
+  // RTF: {\rtf
+  if (buf.subarray(0, 5).toString('ascii') === '{\\rtf') {
+    return { format: 'rtf', verified: true };
   }
-  if (headText.startsWith('<!doctype html') || headText.startsWith('<html')) {
-    return { format: 'html', verified: true };
+
+  // Text-based formats (SVG, HTML, TXT)
+  if (isValidUtf8NoNul(buf)) {
+    const headText = buf.toString('utf8', 0, Math.min(buf.length, 512)).trimStart().toLowerCase();
+    if (headText.includes('<svg') || (headText.startsWith('<?xml') && ext === 'svg')) {
+      return { format: 'svg', verified: true };
+    }
+    if (headText.startsWith('<!doctype html') || headText.startsWith('<html')) {
+      return { format: 'html', verified: true };
+    }
+    if (ext === 'txt') {
+      return { format: 'txt', verified: true };
+    }
   }
 
   return null;
@@ -136,16 +215,16 @@ export async function detectFile(filePath: string): Promise<DetectedFile> {
   const ext = path.extname(name).replace(/^\./, '').toLowerCase();
 
   const handle = await fs.open(resolved, 'r');
-  const buffer = Buffer.alloc(512);
+  const buffer = Buffer.alloc(4096);
   try {
-    const { bytesRead } = await handle.read(buffer, 0, 512, 0);
+    const { bytesRead } = await handle.read(buffer, 0, 4096, 0);
     const slice = buffer.subarray(0, bytesRead);
     const sig = matchMagicBytes(slice, ext);
 
     let detectedFormat: SupportedFormat | null = sig?.format ?? null;
     const signatureVerified = Boolean(sig?.verified);
 
-    if (!detectedFormat && SUPPORTED_EXTENSIONS.has(ext as SupportedFormat)) {
+    if (!sig?.rejected && !detectedFormat && SUPPORTED_EXTENSIONS.has(ext as SupportedFormat)) {
       detectedFormat = ext as SupportedFormat;
     }
 

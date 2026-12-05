@@ -1,0 +1,1443 @@
+{
+  "totalTestedTools": 149,
+  "categories": [
+    {
+      "category": "image",
+      "count": 41,
+      "inputs": [
+        "JPG",
+        "JPEG",
+        "PNG",
+        "WEBP",
+        "AVIF",
+        "TIFF",
+        "GIF",
+        "SVG"
+      ],
+      "outputs": [
+        "PNG",
+        "WEBP",
+        "AVIF",
+        "TIFF",
+        "GIF",
+        "JPG"
+      ],
+      "tools": [
+        {
+          "id": "jpg-to-png",
+          "label": "JPG → PNG",
+          "inputs": [
+            "jpg"
+          ],
+          "output": "png",
+          "engine": "sharp"
+        },
+        {
+          "id": "jpg-to-webp",
+          "label": "JPG → WEBP",
+          "inputs": [
+            "jpg"
+          ],
+          "output": "webp",
+          "engine": "sharp"
+        },
+        {
+          "id": "jpg-to-avif",
+          "label": "JPG → AVIF",
+          "inputs": [
+            "jpg"
+          ],
+          "output": "avif",
+          "engine": "sharp"
+        },
+        {
+          "id": "jpg-to-tiff",
+          "label": "JPG → TIFF",
+          "inputs": [
+            "jpg"
+          ],
+          "output": "tiff",
+          "engine": "sharp"
+        },
+        {
+          "id": "jpg-to-gif",
+          "label": "JPG → GIF",
+          "inputs": [
+            "jpg"
+          ],
+          "output": "gif",
+          "engine": "sharp"
+        },
+        {
+          "id": "jpeg-to-png",
+          "label": "JPEG → PNG",
+          "inputs": [
+            "jpeg"
+          ],
+          "output": "png",
+          "engine": "sharp"
+        },
+        {
+          "id": "jpeg-to-webp",
+          "label": "JPEG → WEBP",
+          "inputs": [
+            "jpeg"
+          ],
+          "output": "webp",
+          "engine": "sharp"
+        },
+        {
+          "id": "jpeg-to-avif",
+          "label": "JPEG → AVIF",
+          "inputs": [
+            "jpeg"
+          ],
+          "output": "avif",
+          "engine": "sharp"
+        },
+        {
+          "id": "jpeg-to-tiff",
+          "label": "JPEG → TIFF",
+          "inputs": [
+            "jpeg"
+          ],
+          "output": "tiff",
+          "engine": "sharp"
+        },
+        {
+          "id": "jpeg-to-gif",
+          "label": "JPEG → GIF",
+          "inputs": [
+            "jpeg"
+          ],
+          "output": "gif",
+          "engine": "sharp"
+        },
+        {
+          "id": "png-to-jpg",
+          "label": "PNG → JPG",
+          "inputs": [
+            "png"
+          ],
+          "output": "jpg",
+          "engine": "sharp"
+        },
+        {
+          "id": "png-to-webp",
+          "label": "PNG → WEBP",
+          "inputs": [
+            "png"
+          ],
+          "output": "webp",
+          "engine": "sharp"
+        },
+        {
+          "id": "png-to-avif",
+          "label": "PNG → AVIF",
+          "inputs": [
+            "png"
+          ],
+          "output": "avif",
+          "engine": "sharp"
+        },
+        {
+          "id": "png-to-tiff",
+          "label": "PNG → TIFF",
+          "inputs": [
+            "png"
+          ],
+          "output": "tiff",
+          "engine": "sharp"
+        },
+        {
+          "id": "png-to-gif",
+          "label": "PNG → GIF",
+          "inputs": [
+            "png"
+          ],
+          "output": "gif",
+          "engine": "sharp"
+        },
+        {
+          "id": "webp-to-jpg",
+          "label": "WEBP → JPG",
+          "inputs": [
+            "webp"
+          ],
+          "output": "jpg",
+          "engine": "sharp"
+        },
+        {
+          "id": "webp-to-png",
+          "label": "WEBP → PNG",
+          "inputs": [
+            "webp"
+          ],
+          "output": "png",
+          "engine": "sharp"
+        },
+        {
+          "id": "webp-to-avif",
+          "label": "WEBP → AVIF",
+          "inputs": [
+            "webp"
+          ],
+          "output": "avif",
+          "engine": "sharp"
+        },
+        {
+          "id": "webp-to-tiff",
+          "label": "WEBP → TIFF",
+          "inputs": [
+            "webp"
+          ],
+          "output": "tiff",
+          "engine": "sharp"
+        },
+        {
+          "id": "webp-to-gif",
+          "label": "WEBP → GIF",
+          "inputs": [
+            "webp"
+          ],
+          "output": "gif",
+          "engine": "sharp"
+        },
+        {
+          "id": "avif-to-jpg",
+          "label": "AVIF → JPG",
+          "inputs": [
+            "avif"
+          ],
+          "output": "jpg",
+          "engine": "sharp"
+        },
+        {
+          "id": "avif-to-png",
+          "label": "AVIF → PNG",
+          "inputs": [
+            "avif"
+          ],
+          "output": "png",
+          "engine": "sharp"
+        },
+        {
+          "id": "avif-to-webp",
+          "label": "AVIF → WEBP",
+          "inputs": [
+            "avif"
+          ],
+          "output": "webp",
+          "engine": "sharp"
+        },
+        {
+          "id": "avif-to-tiff",
+          "label": "AVIF → TIFF",
+          "inputs": [
+            "avif"
+          ],
+          "output": "tiff",
+          "engine": "sharp"
+        },
+        {
+          "id": "avif-to-gif",
+          "label": "AVIF → GIF",
+          "inputs": [
+            "avif"
+          ],
+          "output": "gif",
+          "engine": "sharp"
+        },
+        {
+          "id": "tiff-to-jpg",
+          "label": "TIFF → JPG",
+          "inputs": [
+            "tiff"
+          ],
+          "output": "jpg",
+          "engine": "sharp"
+        },
+        {
+          "id": "tiff-to-png",
+          "label": "TIFF → PNG",
+          "inputs": [
+            "tiff"
+          ],
+          "output": "png",
+          "engine": "sharp"
+        },
+        {
+          "id": "tiff-to-webp",
+          "label": "TIFF → WEBP",
+          "inputs": [
+            "tiff"
+          ],
+          "output": "webp",
+          "engine": "sharp"
+        },
+        {
+          "id": "tiff-to-avif",
+          "label": "TIFF → AVIF",
+          "inputs": [
+            "tiff"
+          ],
+          "output": "avif",
+          "engine": "sharp"
+        },
+        {
+          "id": "tiff-to-gif",
+          "label": "TIFF → GIF",
+          "inputs": [
+            "tiff"
+          ],
+          "output": "gif",
+          "engine": "sharp"
+        },
+        {
+          "id": "gif-to-jpg",
+          "label": "GIF → JPG",
+          "inputs": [
+            "gif"
+          ],
+          "output": "jpg",
+          "engine": "sharp"
+        },
+        {
+          "id": "gif-to-png",
+          "label": "GIF → PNG",
+          "inputs": [
+            "gif"
+          ],
+          "output": "png",
+          "engine": "sharp"
+        },
+        {
+          "id": "gif-to-webp",
+          "label": "GIF → WEBP",
+          "inputs": [
+            "gif"
+          ],
+          "output": "webp",
+          "engine": "sharp"
+        },
+        {
+          "id": "gif-to-avif",
+          "label": "GIF → AVIF",
+          "inputs": [
+            "gif"
+          ],
+          "output": "avif",
+          "engine": "sharp"
+        },
+        {
+          "id": "gif-to-tiff",
+          "label": "GIF → TIFF",
+          "inputs": [
+            "gif"
+          ],
+          "output": "tiff",
+          "engine": "sharp"
+        },
+        {
+          "id": "svg-to-jpg",
+          "label": "SVG → JPG",
+          "inputs": [
+            "svg"
+          ],
+          "output": "jpg",
+          "engine": "sharp"
+        },
+        {
+          "id": "svg-to-png",
+          "label": "SVG → PNG",
+          "inputs": [
+            "svg"
+          ],
+          "output": "png",
+          "engine": "sharp"
+        },
+        {
+          "id": "svg-to-webp",
+          "label": "SVG → WEBP",
+          "inputs": [
+            "svg"
+          ],
+          "output": "webp",
+          "engine": "sharp"
+        },
+        {
+          "id": "svg-to-avif",
+          "label": "SVG → AVIF",
+          "inputs": [
+            "svg"
+          ],
+          "output": "avif",
+          "engine": "sharp"
+        },
+        {
+          "id": "svg-to-tiff",
+          "label": "SVG → TIFF",
+          "inputs": [
+            "svg"
+          ],
+          "output": "tiff",
+          "engine": "sharp"
+        },
+        {
+          "id": "svg-to-gif",
+          "label": "SVG → GIF",
+          "inputs": [
+            "svg"
+          ],
+          "output": "gif",
+          "engine": "sharp"
+        }
+      ]
+    },
+    {
+      "category": "pdf",
+      "count": 11,
+      "inputs": [
+        "JPG",
+        "JPEG",
+        "PNG",
+        "WEBP",
+        "AVIF",
+        "TIFF",
+        "GIF",
+        "SVG",
+        "PDF"
+      ],
+      "outputs": [
+        "PDF",
+        "DOCX",
+        "TXT",
+        "HTML"
+      ],
+      "tools": [
+        {
+          "id": "jpg-to-pdf",
+          "label": "JPG → PDF",
+          "inputs": [
+            "jpg"
+          ],
+          "output": "pdf",
+          "engine": "pdfCreate"
+        },
+        {
+          "id": "jpeg-to-pdf",
+          "label": "JPEG → PDF",
+          "inputs": [
+            "jpeg"
+          ],
+          "output": "pdf",
+          "engine": "pdfCreate"
+        },
+        {
+          "id": "png-to-pdf",
+          "label": "PNG → PDF",
+          "inputs": [
+            "png"
+          ],
+          "output": "pdf",
+          "engine": "pdfCreate"
+        },
+        {
+          "id": "webp-to-pdf",
+          "label": "WEBP → PDF",
+          "inputs": [
+            "webp"
+          ],
+          "output": "pdf",
+          "engine": "pdfCreate"
+        },
+        {
+          "id": "avif-to-pdf",
+          "label": "AVIF → PDF",
+          "inputs": [
+            "avif"
+          ],
+          "output": "pdf",
+          "engine": "pdfCreate"
+        },
+        {
+          "id": "tiff-to-pdf",
+          "label": "TIFF → PDF",
+          "inputs": [
+            "tiff"
+          ],
+          "output": "pdf",
+          "engine": "pdfCreate"
+        },
+        {
+          "id": "gif-to-pdf",
+          "label": "GIF → PDF",
+          "inputs": [
+            "gif"
+          ],
+          "output": "pdf",
+          "engine": "pdfCreate"
+        },
+        {
+          "id": "svg-to-pdf",
+          "label": "SVG → PDF",
+          "inputs": [
+            "svg"
+          ],
+          "output": "pdf",
+          "engine": "pdfCreate"
+        },
+        {
+          "id": "pdf-to-docx",
+          "label": "PDF → DOCX",
+          "inputs": [
+            "pdf"
+          ],
+          "output": "docx",
+          "engine": "pdfDocx"
+        },
+        {
+          "id": "pdf-to-txt",
+          "label": "PDF → TXT",
+          "inputs": [
+            "pdf"
+          ],
+          "output": "txt",
+          "engine": "pdfText"
+        },
+        {
+          "id": "pdf-to-html",
+          "label": "PDF → HTML",
+          "inputs": [
+            "pdf"
+          ],
+          "output": "html",
+          "engine": "pdfText"
+        }
+      ]
+    },
+    {
+      "category": "audio",
+      "count": 72,
+      "inputs": [
+        "MP3",
+        "WAV",
+        "AAC",
+        "FLAC",
+        "OGG",
+        "M4A",
+        "OPUS",
+        "MP4",
+        "MOV",
+        "WEBM",
+        "MKV",
+        "AVI"
+      ],
+      "outputs": [
+        "WAV",
+        "AAC",
+        "FLAC",
+        "OGG",
+        "M4A",
+        "OPUS",
+        "MP3"
+      ],
+      "tools": [
+        {
+          "id": "mp3-to-wav",
+          "label": "MP3 → WAV",
+          "inputs": [
+            "mp3"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp3-to-aac",
+          "label": "MP3 → AAC",
+          "inputs": [
+            "mp3"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp3-to-flac",
+          "label": "MP3 → FLAC",
+          "inputs": [
+            "mp3"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp3-to-ogg",
+          "label": "MP3 → OGG",
+          "inputs": [
+            "mp3"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp3-to-m4a",
+          "label": "MP3 → M4A",
+          "inputs": [
+            "mp3"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp3-to-opus",
+          "label": "MP3 → OPUS",
+          "inputs": [
+            "mp3"
+          ],
+          "output": "opus",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "wav-to-mp3",
+          "label": "WAV → MP3",
+          "inputs": [
+            "wav"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "wav-to-aac",
+          "label": "WAV → AAC",
+          "inputs": [
+            "wav"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "wav-to-flac",
+          "label": "WAV → FLAC",
+          "inputs": [
+            "wav"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "wav-to-ogg",
+          "label": "WAV → OGG",
+          "inputs": [
+            "wav"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "wav-to-m4a",
+          "label": "WAV → M4A",
+          "inputs": [
+            "wav"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "wav-to-opus",
+          "label": "WAV → OPUS",
+          "inputs": [
+            "wav"
+          ],
+          "output": "opus",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "aac-to-mp3",
+          "label": "AAC → MP3",
+          "inputs": [
+            "aac"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "aac-to-wav",
+          "label": "AAC → WAV",
+          "inputs": [
+            "aac"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "aac-to-flac",
+          "label": "AAC → FLAC",
+          "inputs": [
+            "aac"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "aac-to-ogg",
+          "label": "AAC → OGG",
+          "inputs": [
+            "aac"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "aac-to-m4a",
+          "label": "AAC → M4A",
+          "inputs": [
+            "aac"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "aac-to-opus",
+          "label": "AAC → OPUS",
+          "inputs": [
+            "aac"
+          ],
+          "output": "opus",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "flac-to-mp3",
+          "label": "FLAC → MP3",
+          "inputs": [
+            "flac"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "flac-to-wav",
+          "label": "FLAC → WAV",
+          "inputs": [
+            "flac"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "flac-to-aac",
+          "label": "FLAC → AAC",
+          "inputs": [
+            "flac"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "flac-to-ogg",
+          "label": "FLAC → OGG",
+          "inputs": [
+            "flac"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "flac-to-m4a",
+          "label": "FLAC → M4A",
+          "inputs": [
+            "flac"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "flac-to-opus",
+          "label": "FLAC → OPUS",
+          "inputs": [
+            "flac"
+          ],
+          "output": "opus",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "ogg-to-mp3",
+          "label": "OGG → MP3",
+          "inputs": [
+            "ogg"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "ogg-to-wav",
+          "label": "OGG → WAV",
+          "inputs": [
+            "ogg"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "ogg-to-aac",
+          "label": "OGG → AAC",
+          "inputs": [
+            "ogg"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "ogg-to-flac",
+          "label": "OGG → FLAC",
+          "inputs": [
+            "ogg"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "ogg-to-m4a",
+          "label": "OGG → M4A",
+          "inputs": [
+            "ogg"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "ogg-to-opus",
+          "label": "OGG → OPUS",
+          "inputs": [
+            "ogg"
+          ],
+          "output": "opus",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "m4a-to-mp3",
+          "label": "M4A → MP3",
+          "inputs": [
+            "m4a"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "m4a-to-wav",
+          "label": "M4A → WAV",
+          "inputs": [
+            "m4a"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "m4a-to-aac",
+          "label": "M4A → AAC",
+          "inputs": [
+            "m4a"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "m4a-to-flac",
+          "label": "M4A → FLAC",
+          "inputs": [
+            "m4a"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "m4a-to-ogg",
+          "label": "M4A → OGG",
+          "inputs": [
+            "m4a"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "m4a-to-opus",
+          "label": "M4A → OPUS",
+          "inputs": [
+            "m4a"
+          ],
+          "output": "opus",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "opus-to-mp3",
+          "label": "OPUS → MP3",
+          "inputs": [
+            "opus"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "opus-to-wav",
+          "label": "OPUS → WAV",
+          "inputs": [
+            "opus"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "opus-to-aac",
+          "label": "OPUS → AAC",
+          "inputs": [
+            "opus"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "opus-to-flac",
+          "label": "OPUS → FLAC",
+          "inputs": [
+            "opus"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "opus-to-ogg",
+          "label": "OPUS → OGG",
+          "inputs": [
+            "opus"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "opus-to-m4a",
+          "label": "OPUS → M4A",
+          "inputs": [
+            "opus"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp4-to-mp3",
+          "label": "MP4 → MP3",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp4-to-wav",
+          "label": "MP4 → WAV",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp4-to-aac",
+          "label": "MP4 → AAC",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp4-to-m4a",
+          "label": "MP4 → M4A",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp4-to-flac",
+          "label": "MP4 → FLAC",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp4-to-ogg",
+          "label": "MP4 → OGG",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-mp3",
+          "label": "MOV → MP3",
+          "inputs": [
+            "mov"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-wav",
+          "label": "MOV → WAV",
+          "inputs": [
+            "mov"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-aac",
+          "label": "MOV → AAC",
+          "inputs": [
+            "mov"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-m4a",
+          "label": "MOV → M4A",
+          "inputs": [
+            "mov"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-flac",
+          "label": "MOV → FLAC",
+          "inputs": [
+            "mov"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-ogg",
+          "label": "MOV → OGG",
+          "inputs": [
+            "mov"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-mp3",
+          "label": "WEBM → MP3",
+          "inputs": [
+            "webm"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-wav",
+          "label": "WEBM → WAV",
+          "inputs": [
+            "webm"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-aac",
+          "label": "WEBM → AAC",
+          "inputs": [
+            "webm"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-m4a",
+          "label": "WEBM → M4A",
+          "inputs": [
+            "webm"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-flac",
+          "label": "WEBM → FLAC",
+          "inputs": [
+            "webm"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-ogg",
+          "label": "WEBM → OGG",
+          "inputs": [
+            "webm"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-mp3",
+          "label": "MKV → MP3",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-wav",
+          "label": "MKV → WAV",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-aac",
+          "label": "MKV → AAC",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-m4a",
+          "label": "MKV → M4A",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-flac",
+          "label": "MKV → FLAC",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-ogg",
+          "label": "MKV → OGG",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-mp3",
+          "label": "AVI → MP3",
+          "inputs": [
+            "avi"
+          ],
+          "output": "mp3",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-wav",
+          "label": "AVI → WAV",
+          "inputs": [
+            "avi"
+          ],
+          "output": "wav",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-aac",
+          "label": "AVI → AAC",
+          "inputs": [
+            "avi"
+          ],
+          "output": "aac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-m4a",
+          "label": "AVI → M4A",
+          "inputs": [
+            "avi"
+          ],
+          "output": "m4a",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-flac",
+          "label": "AVI → FLAC",
+          "inputs": [
+            "avi"
+          ],
+          "output": "flac",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-ogg",
+          "label": "AVI → OGG",
+          "inputs": [
+            "avi"
+          ],
+          "output": "ogg",
+          "engine": "ffmpeg"
+        }
+      ]
+    },
+    {
+      "category": "video",
+      "count": 25,
+      "inputs": [
+        "MP4",
+        "MOV",
+        "WEBM",
+        "MKV",
+        "AVI"
+      ],
+      "outputs": [
+        "MOV",
+        "WEBM",
+        "MKV",
+        "AVI",
+        "GIF",
+        "MP4"
+      ],
+      "tools": [
+        {
+          "id": "mp4-to-mov",
+          "label": "MP4 → MOV",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "mov",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp4-to-webm",
+          "label": "MP4 → WEBM",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "webm",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp4-to-mkv",
+          "label": "MP4 → MKV",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "mkv",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp4-to-avi",
+          "label": "MP4 → AVI",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "avi",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mp4-to-gif",
+          "label": "MP4 → GIF",
+          "inputs": [
+            "mp4"
+          ],
+          "output": "gif",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-mp4",
+          "label": "MOV → MP4",
+          "inputs": [
+            "mov"
+          ],
+          "output": "mp4",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-webm",
+          "label": "MOV → WEBM",
+          "inputs": [
+            "mov"
+          ],
+          "output": "webm",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-mkv",
+          "label": "MOV → MKV",
+          "inputs": [
+            "mov"
+          ],
+          "output": "mkv",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-avi",
+          "label": "MOV → AVI",
+          "inputs": [
+            "mov"
+          ],
+          "output": "avi",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mov-to-gif",
+          "label": "MOV → GIF",
+          "inputs": [
+            "mov"
+          ],
+          "output": "gif",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-mp4",
+          "label": "WEBM → MP4",
+          "inputs": [
+            "webm"
+          ],
+          "output": "mp4",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-mov",
+          "label": "WEBM → MOV",
+          "inputs": [
+            "webm"
+          ],
+          "output": "mov",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-mkv",
+          "label": "WEBM → MKV",
+          "inputs": [
+            "webm"
+          ],
+          "output": "mkv",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-avi",
+          "label": "WEBM → AVI",
+          "inputs": [
+            "webm"
+          ],
+          "output": "avi",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "webm-to-gif",
+          "label": "WEBM → GIF",
+          "inputs": [
+            "webm"
+          ],
+          "output": "gif",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-mp4",
+          "label": "MKV → MP4",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "mp4",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-mov",
+          "label": "MKV → MOV",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "mov",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-webm",
+          "label": "MKV → WEBM",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "webm",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-avi",
+          "label": "MKV → AVI",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "avi",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "mkv-to-gif",
+          "label": "MKV → GIF",
+          "inputs": [
+            "mkv"
+          ],
+          "output": "gif",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-mp4",
+          "label": "AVI → MP4",
+          "inputs": [
+            "avi"
+          ],
+          "output": "mp4",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-mov",
+          "label": "AVI → MOV",
+          "inputs": [
+            "avi"
+          ],
+          "output": "mov",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-webm",
+          "label": "AVI → WEBM",
+          "inputs": [
+            "avi"
+          ],
+          "output": "webm",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-mkv",
+          "label": "AVI → MKV",
+          "inputs": [
+            "avi"
+          ],
+          "output": "mkv",
+          "engine": "ffmpeg"
+        },
+        {
+          "id": "avi-to-gif",
+          "label": "AVI → GIF",
+          "inputs": [
+            "avi"
+          ],
+          "output": "gif",
+          "engine": "ffmpeg"
+        }
+      ]
+    }
+  ]
+}

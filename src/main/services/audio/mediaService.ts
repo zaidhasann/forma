@@ -3,10 +3,34 @@ import ffmpegStatic from 'ffmpeg-static';
 import { SupportedFormat } from '../../../shared/types/conversion';
 
 if (ffmpegStatic) {
-  // Handle asar-unpacked path in packaged builds
   const resolvedPath = ffmpegStatic.replace('app.asar', 'app.asar.unpacked');
   ffmpeg.setFfmpegPath(resolvedPath);
 }
+
+interface FfmpegPreset {
+  noVideo?: boolean;
+  videoCodec?: string;
+  audioCodec?: string;
+  audioBitrate?: string;
+  format?: string;
+  outputOptions?: string[];
+}
+
+const FFMPEG_PRESETS: Partial<Record<SupportedFormat, FfmpegPreset>> = {
+  mp3: { noVideo: true, audioCodec: 'libmp3lame', audioBitrate: '192k' },
+  wav: { noVideo: true, audioCodec: 'pcm_s16le' },
+  aac: { noVideo: true, audioCodec: 'aac', audioBitrate: '192k' },
+  m4a: { noVideo: true, audioCodec: 'aac', audioBitrate: '192k' },
+  flac: { noVideo: true, audioCodec: 'flac' },
+  ogg: { noVideo: true, audioCodec: 'libvorbis' },
+  opus: { noVideo: true, audioCodec: 'libopus', audioBitrate: '128k' },
+  mp4: { videoCodec: 'libx264', audioCodec: 'aac', outputOptions: ['-crf 23', '-preset medium'] },
+  mov: { videoCodec: 'libx264', audioCodec: 'aac', format: 'mov', outputOptions: ['-crf 23'] },
+  webm: { videoCodec: 'libvpx-vp9', audioCodec: 'libopus', outputOptions: ['-crf 30', '-b:v 0'] },
+  mkv: { videoCodec: 'libx264', audioCodec: 'aac', format: 'matroska' },
+  avi: { videoCodec: 'mpeg4', audioCodec: 'libmp3lame', format: 'avi' },
+  gif: { outputOptions: ['-vf', 'fps=12,scale=480:-1:flags=lanczos'] },
+};
 
 export function convertMedia(
   inputPath: string,
@@ -16,33 +40,21 @@ export function convertMedia(
   registerCancel: (cancelFn: () => void) => void
 ): Promise<void> {
   return new Promise((resolve, reject) => {
-    onProgress(5, 'Initializing FFmpeg...');
+    const preset = FFMPEG_PRESETS[targetFormat];
+    if (!preset) {
+      reject(new Error(`Unsupported media target: ${targetFormat}`));
+      return;
+    }
 
+    onProgress(5, 'Initializing FFmpeg...');
     const command = ffmpeg(inputPath).output(outputPath);
 
-    if (targetFormat === 'mp3') {
-      command.noVideo().audioCodec('libmp3lame').audioBitrate('192k');
-    } else if (targetFormat === 'wav') {
-      command.noVideo().audioCodec('pcm_s16le');
-    } else if (targetFormat === 'aac' || targetFormat === 'm4a') {
-      command.noVideo().audioCodec('aac').audioBitrate('192k');
-    } else if (targetFormat === 'flac') {
-      command.noVideo().audioCodec('flac');
-    } else if (targetFormat === 'ogg') {
-      command.noVideo().audioCodec('libvorbis');
-    } else if (targetFormat === 'webm') {
-      command.videoCodec('libvpx').audioCodec('libvorbis');
-    } else if (targetFormat === 'mp4') {
-      command.videoCodec('libx264').audioCodec('aac');
-    } else if (targetFormat === 'mov') {
-      command.format('mov');
-    } else if (targetFormat === 'mkv') {
-      command.format('matroska');
-    } else if (targetFormat === 'avi') {
-      command.format('avi');
-    } else if (targetFormat === 'gif') {
-      command.outputOptions(['-vf', 'fps=12,scale=480:-1:flags=lanczos']);
-    }
+    if (preset.noVideo) command.noVideo();
+    if (preset.videoCodec) command.videoCodec(preset.videoCodec);
+    if (preset.audioCodec) command.audioCodec(preset.audioCodec);
+    if (preset.audioBitrate) command.audioBitrate(preset.audioBitrate);
+    if (preset.format) command.format(preset.format);
+    if (preset.outputOptions) command.outputOptions(preset.outputOptions);
 
     let cancelled = false;
     registerCancel(() => {

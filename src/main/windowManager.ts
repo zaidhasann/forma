@@ -26,6 +26,7 @@ export class WindowManager {
       skipTaskbar: false,
       alwaysOnTop: this.alwaysOnTop,
       hasShadow: false,
+      icon: path.join(__dirname, '../../build/icon.ico'),
       backgroundColor: '#00000000',
       webPreferences: {
         preload: path.join(__dirname, '../preload/preload.js'),

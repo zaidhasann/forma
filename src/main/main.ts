@@ -7,10 +7,16 @@ import { WindowManager } from './windowManager';
 
 const windowManager = new WindowManager();
 const conversionManager = new ConversionManager();
+const detectedPaths = new Map<string, string>();
+const producedOutputs = new Set<string>();
 
 function registerIpcHandlers(): void {
   ipcMain.handle('file:detect', async (_event, filePath: string) => {
-    return detectFile(filePath);
+    const info = await detectFile(filePath);
+    if (info.supported && info.detectedFormat) {
+      detectedPaths.set(info.path, info.detectedFormat);
+    }
+    return info;
   });
 
   ipcMain.handle('conversion:compatible-formats', (_event, format: SupportedFormat) => {
@@ -22,11 +28,24 @@ function registerIpcHandlers(): void {
   });
 
   ipcMain.handle('conversion:start', async (_event, request: ConversionRequest) => {
-    return conversionManager.runConversion(
+    const detectedFormat = detectedPaths.get(request.inputPath);
+    if (!detectedFormat || detectedFormat !== request.sourceFormat) {
+      return {
+        jobId: request.jobId,
+        success: false,
+        error: 'File must be detected in this session before converting.',
+      };
+    }
+    const res = await conversionManager.runConversion(
       request,
       windowManager.getWindow(),
       (converting) => windowManager.setConverting(converting)
     );
+    if (res.success) {
+      if (res.outputPath) producedOutputs.add(res.outputPath);
+      for (const p of res.outputPaths ?? []) producedOutputs.add(p);
+    }
+    return res;
   });
 
   ipcMain.handle('conversion:cancel', (_event, jobId: string) => {
@@ -44,13 +63,13 @@ function registerIpcHandlers(): void {
   });
 
   ipcMain.handle('shell:open-file', async (_event, filePath: string) => {
-    if (typeof filePath === 'string' && filePath.length > 0) {
+    if (typeof filePath === 'string' && producedOutputs.has(filePath)) {
       await shell.openPath(filePath);
     }
   });
 
   ipcMain.handle('shell:show-in-folder', (_event, filePath: string) => {
-    if (typeof filePath === 'string' && filePath.length > 0) {
+    if (typeof filePath === 'string' && producedOutputs.has(filePath)) {
       shell.showItemInFolder(filePath);
     }
   });

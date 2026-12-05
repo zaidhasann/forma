@@ -15,8 +15,10 @@ export async function convertDocument(
   outputPath: string,
   sourceFormat: SupportedFormat,
   targetFormat: SupportedFormat,
-  onProgress: (percent: number, status: string) => void
+  onProgress: (percent: number, status: string) => void,
+  signal?: AbortSignal
 ): Promise<void> {
+  if (signal?.aborted) throw new Error('Conversion cancelled');
   onProgress(20, 'Reading document...');
 
   if (sourceFormat === 'docx' && targetFormat === 'html') {
@@ -88,8 +90,10 @@ export async function convertWithLibreOffice(
   inputPath: string,
   outputPath: string,
   targetFormat: SupportedFormat,
-  onProgress: (percent: number, status: string) => void
+  onProgress: (percent: number, status: string) => void,
+  signal?: AbortSignal
 ): Promise<void> {
+  if (signal?.aborted) throw new Error('Conversion cancelled');
   const soffice = findLibreOfficePath();
   if (!soffice) {
     throw new Error('LibreOffice is not installed on this system.');
@@ -103,7 +107,7 @@ export async function convertWithLibreOffice(
     await execFileAsync(
       soffice,
       ['--headless', '--convert-to', targetFormat, '--outdir', tempDir, inputPath],
-      { timeout: 60_000 }
+      { timeout: 60_000, signal }
     );
 
     const baseName = path.basename(inputPath, path.extname(inputPath));

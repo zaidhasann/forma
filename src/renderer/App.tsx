@@ -53,6 +53,9 @@ export default function App() {
   const [statusText, setStatusText] = useState('');
   const [result, setResult] = useState<ConversionResult | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [pageIndex, setPageIndex] = useState(0);
+  const activeJobIdRef = React.useRef<string | null>(null);
+  const dragDepthRef = React.useRef(0);
 
   useEffect(() => {
     const isOrb = state === 'idle' || state === 'dragging';
@@ -85,6 +88,7 @@ export default function App() {
 
       setDetectedFile(info);
       setFormats(compatible);
+      setPageIndex(0);
       setSelectedFormat(null);
       setResult(null);
       setErrorMsg('');
@@ -99,6 +103,7 @@ export default function App() {
     async (e: React.DragEvent<HTMLDivElement>) => {
       e.preventDefault();
       e.stopPropagation();
+      dragDepthRef.current = 0;
       if (state === 'converting') return;
 
       const file = e.dataTransfer.files?.[0];
@@ -119,18 +124,25 @@ export default function App() {
     [state, detectedFile, processFilePath]
   );
 
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current += 1;
+    if (state === 'idle') {
+      setState('dragging');
+    }
+  };
+
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    if (state !== 'converting' && state !== 'dragging') {
-      setState('dragging');
-    }
   };
 
   const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    if (state === 'dragging') {
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0 && state === 'dragging') {
       setState(detectedFile ? 'detected' : 'idle');
     }
   };
@@ -145,6 +157,7 @@ export default function App() {
   const handleSelectFormat = async (targetFormat: SupportedFormat) => {
     if (!detectedFile?.detectedFormat) return;
     const newJobId = `job-${Date.now()}`;
+    activeJobIdRef.current = newJobId;
     setSelectedFormat(targetFormat);
     setJobId(newJobId);
     setProgress(5);
@@ -158,6 +171,10 @@ export default function App() {
       targetFormat,
     });
 
+    if (activeJobIdRef.current !== newJobId) {
+      return;
+    }
+
     if (res.success) {
       setResult(res);
       setState('completed');
@@ -168,6 +185,7 @@ export default function App() {
   };
 
   const handleCancel = async () => {
+    activeJobIdRef.current = null;
     if (jobId) {
       await window.forma.cancelConversion(jobId);
     }
@@ -231,6 +249,7 @@ export default function App() {
   return (
     <div
       onDrop={handleDrop}
+      onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       className="w-full h-full flex items-center justify-center bg-transparent select-none overflow-hidden"
@@ -303,8 +322,8 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Orbiting Format Pills */}
-              {formats.slice(0, 8).map((opt, idx, arr) => {
+              {/* Orbiting Format Pills (up to 6 per ring) */}
+              {formats.slice(pageIndex * 6, pageIndex * 6 + 6).map((opt, idx, arr) => {
                 const angle = (idx / arr.length) * 2 * Math.PI - Math.PI / 2;
                 const orbitRadius = 112;
                 const x = Math.cos(angle) * orbitRadius;
@@ -322,6 +341,26 @@ export default function App() {
                   </button>
                 );
               })}
+
+              {formats.length > 6 && (
+                <div className="no-drag absolute bottom-3 flex items-center gap-2 z-20">
+                  <button
+                    onClick={() => setPageIndex((p) => (p > 0 ? p - 1 : Math.ceil(formats.length / 6) - 1))}
+                    className="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] text-zinc-200"
+                  >
+                    ‹
+                  </button>
+                  <span className="text-[10px] text-zinc-400">
+                    {pageIndex + 1}/{Math.ceil(formats.length / 6)}
+                  </span>
+                  <button
+                    onClick={() => setPageIndex((p) => (p + 1 < Math.ceil(formats.length / 6) ? p + 1 : 0))}
+                    className="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] text-zinc-200"
+                  >
+                    ›
+                  </button>
+                </div>
+              )}
             </>
           )}
 
