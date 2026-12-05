@@ -1,12 +1,11 @@
 {
-  "totalTestedTools": 149,
+  "totalTestedTools": 143,
   "categories": [
     {
       "category": "image",
-      "count": 41,
+      "count": 36,
       "inputs": [
         "JPG",
-        "JPEG",
         "PNG",
         "WEBP",
         "AVIF",
@@ -64,51 +63,6 @@
           "label": "JPG → GIF",
           "inputs": [
             "jpg"
-          ],
-          "output": "gif",
-          "engine": "sharp"
-        },
-        {
-          "id": "jpeg-to-png",
-          "label": "JPEG → PNG",
-          "inputs": [
-            "jpeg"
-          ],
-          "output": "png",
-          "engine": "sharp"
-        },
-        {
-          "id": "jpeg-to-webp",
-          "label": "JPEG → WEBP",
-          "inputs": [
-            "jpeg"
-          ],
-          "output": "webp",
-          "engine": "sharp"
-        },
-        {
-          "id": "jpeg-to-avif",
-          "label": "JPEG → AVIF",
-          "inputs": [
-            "jpeg"
-          ],
-          "output": "avif",
-          "engine": "sharp"
-        },
-        {
-          "id": "jpeg-to-tiff",
-          "label": "JPEG → TIFF",
-          "inputs": [
-            "jpeg"
-          ],
-          "output": "tiff",
-          "engine": "sharp"
-        },
-        {
-          "id": "jpeg-to-gif",
-          "label": "JPEG → GIF",
-          "inputs": [
-            "jpeg"
           ],
           "output": "gif",
           "engine": "sharp"
@@ -396,10 +350,9 @@
     },
     {
       "category": "pdf",
-      "count": 11,
+      "count": 10,
       "inputs": [
         "JPG",
-        "JPEG",
         "PNG",
         "WEBP",
         "AVIF",
@@ -420,15 +373,6 @@
           "label": "JPG → PDF",
           "inputs": [
             "jpg"
-          ],
-          "output": "pdf",
-          "engine": "pdfCreate"
-        },
-        {
-          "id": "jpeg-to-pdf",
-          "label": "JPEG → PDF",
-          "inputs": [
-            "jpeg"
           ],
           "output": "pdf",
           "engine": "pdfCreate"

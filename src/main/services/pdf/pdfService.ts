@@ -1,3 +1,4 @@
+import { fork } from 'child_process';
 import fs from 'fs/promises';
 import path from 'path';
 import {
@@ -452,6 +453,69 @@ export async function convertPdfToImage(
 
   onProgress(100, `Rendered ${numPages} page${numPages > 1 ? 's' : ''}`);
   return outputPaths;
+}
+
+export function convertPdfToImageInChild(
+  inputPath: string,
+  outputPath: string,
+  targetFormat: 'png' | 'jpg' | 'jpeg' | 'webp',
+  onProgress: (percent: number, status: string) => void,
+  options: { scale?: number; quality?: number } = {},
+  signal?: AbortSignal
+): Promise<string[]> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new Error('Conversion cancelled'));
+      return;
+    }
+
+    const workerPath = path.resolve(__dirname, 'pdfRenderWorker.js');
+    const child = fork(workerPath, [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+    let settled = false;
+
+    const cleanup = () => {
+      signal?.removeEventListener('abort', onAbort);
+    };
+
+    const onAbort = () => {
+      if (!settled) {
+        settled = true;
+        child.kill('SIGKILL');
+        cleanup();
+        reject(new Error('Conversion cancelled'));
+      }
+    };
+
+    signal?.addEventListener('abort', onAbort);
+
+    child.on('message', (msg: { type: string; percent?: number; status?: string; outputs?: string[]; error?: string }) => {
+      if (msg.type === 'progress' && typeof msg.percent === 'number') {
+        onProgress(msg.percent, msg.status || '');
+      } else if (msg.type === 'done' && Array.isArray(msg.outputs)) {
+        if (!settled) {
+          settled = true;
+          cleanup();
+          resolve(msg.outputs);
+        }
+      } else if (msg.type === 'error') {
+        if (!settled) {
+          settled = true;
+          cleanup();
+          reject(new Error(msg.error || 'PDF render worker failed'));
+        }
+      }
+    });
+
+    child.on('exit', (code, sig) => {
+      if (!settled) {
+        settled = true;
+        cleanup();
+        reject(new Error(`PDF render worker exited unexpectedly (code=${code}, signal=${sig})`));
+      }
+    });
+
+    child.send({ inputPath, outputPath, targetFormat, options });
+  });
 }
 
 export async function convertToPdf(

@@ -12,7 +12,7 @@ import { convertImage } from './services/image/imageService';
 import {
   convertPdfToDocx,
   convertPdfToHtml,
-  convertPdfToImage,
+  convertPdfToImageInChild,
   convertPdfToText,
   convertToPdf,
 } from './services/pdf/pdfService';
@@ -73,7 +73,7 @@ export class ConversionManager {
           ) {
             throw new Error(`Unsupported PDF render target: ${targetFormat}`);
           }
-          outputPaths = await convertPdfToImage(
+          outputPaths = await convertPdfToImageInChild(
             inputPath,
             outputPath,
             targetFormat,

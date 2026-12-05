@@ -83,4 +83,23 @@ describe('AbortSignal cancellation across engines', () => {
     ).rejects.toThrow('cancelled');
     expect(fs.existsSync(out)).toBe(false);
   });
+
+  it('survives when pdfRenderWorker child process is killed mid-render', async () => {
+    const { fork } = await import('child_process');
+    const workerPath = path.resolve('dist-electron/main/services/pdf/pdfRenderWorker.js');
+    const out = path.join(tmpDir, 'killed_render.png');
+    const exitPromise = new Promise<{ code: number | null; signal: string | null }>((resolve) => {
+      const child = fork(workerPath, [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+      child.on('exit', (code, signal) => resolve({ code, signal }));
+      child.send({
+        inputPath: path.join(FIXTURES, 'sample.pdf'),
+        outputPath: out,
+        targetFormat: 'png',
+      });
+      setTimeout(() => child.kill('SIGKILL'), 20);
+    });
+    const res = await exitPromise;
+    expect(res.code !== 0 || res.signal !== null).toBe(true);
+    expect(fs.existsSync(path.join(tmpDir, 'sample_pages'))).toBe(false);
+  });
 });

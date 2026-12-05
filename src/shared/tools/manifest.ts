@@ -8,11 +8,10 @@ export interface ToolDefinition {
   output: SupportedFormat;
   engine: ConversionEngine;
   offline: true;
-  tested: boolean;
   notes?: string;
 }
 
-const IMAGE_INPUTS: SupportedFormat[] = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'tiff', 'gif', 'svg'];
+const IMAGE_INPUTS: SupportedFormat[] = ['jpg', 'png', 'webp', 'avif', 'tiff', 'gif', 'svg'];
 const IMAGE_OUTPUTS: SupportedFormat[] = ['jpg', 'png', 'webp', 'avif', 'tiff', 'gif'];
 
 const AUDIO_FORMATS: SupportedFormat[] = ['mp3', 'wav', 'aac', 'flac', 'ogg', 'm4a', 'opus'];
@@ -31,7 +30,6 @@ function buildImageTools(): ToolDefinition[] {
         output,
         engine: 'sharp',
         offline: true,
-        tested: input !== 'bmp',
       });
     }
     tools.push({
@@ -42,7 +40,6 @@ function buildImageTools(): ToolDefinition[] {
       output: 'pdf',
       engine: 'pdfCreate',
       offline: true,
-      tested: input !== 'bmp',
     });
   }
   return tools;
@@ -61,7 +58,6 @@ function buildAudioTools(): ToolDefinition[] {
         output,
         engine: 'ffmpeg',
         offline: true,
-        tested: true,
       });
     }
   }
@@ -81,7 +77,6 @@ function buildVideoTools(): ToolDefinition[] {
         output,
         engine: 'ffmpeg',
         offline: true,
-        tested: true,
       });
     }
     for (const audioOut of ['mp3', 'wav', 'aac', 'm4a', 'flac', 'ogg'] as SupportedFormat[]) {
@@ -93,7 +88,6 @@ function buildVideoTools(): ToolDefinition[] {
         output: audioOut,
         engine: 'ffmpeg',
         offline: true,
-        tested: true,
       });
     }
   }
@@ -105,16 +99,16 @@ export const TOOLS_MANIFEST: ToolDefinition[] = [
   ...buildAudioTools(),
   ...buildVideoTools(),
   // PDF & Document tools
-  { id: 'pdf-to-docx', category: 'pdf', label: 'PDF → DOCX', inputs: ['pdf'], output: 'docx', engine: 'pdfDocx', offline: true, tested: true },
-  { id: 'pdf-to-txt', category: 'pdf', label: 'PDF → TXT', inputs: ['pdf'], output: 'txt', engine: 'pdfText', offline: true, tested: true },
-  { id: 'pdf-to-html', category: 'pdf', label: 'PDF → HTML', inputs: ['pdf'], output: 'html', engine: 'pdfText', offline: true, tested: true },
-  { id: 'pdf-to-jpg', category: 'pdf', label: 'PDF → JPG', inputs: ['pdf'], output: 'jpg', engine: 'pdfRender', offline: true, tested: true },
-  { id: 'pdf-to-png', category: 'pdf', label: 'PDF → PNG', inputs: ['pdf'], output: 'png', engine: 'pdfRender', offline: true, tested: true },
-  { id: 'pdf-to-webp', category: 'pdf', label: 'PDF → WEBP', inputs: ['pdf'], output: 'webp', engine: 'pdfRender', offline: true, tested: true },
-  { id: 'docx-to-txt', category: 'document', label: 'DOCX → TXT', inputs: ['docx'], output: 'txt', engine: 'document', offline: true, tested: true },
-  { id: 'docx-to-html', category: 'document', label: 'DOCX → HTML', inputs: ['docx'], output: 'html', engine: 'document', offline: true, tested: true },
-  { id: 'txt-to-pdf', category: 'document', label: 'TXT → PDF', inputs: ['txt'], output: 'pdf', engine: 'pdfCreate', offline: true, tested: true },
-  { id: 'txt-to-docx', category: 'document', label: 'TXT → DOCX', inputs: ['txt'], output: 'docx', engine: 'document', offline: true, tested: true },
-  { id: 'txt-to-html', category: 'document', label: 'TXT → HTML', inputs: ['txt'], output: 'html', engine: 'document', offline: true, tested: true },
-  { id: 'html-to-txt', category: 'document', label: 'HTML → TXT', inputs: ['html'], output: 'txt', engine: 'document', offline: true, tested: true },
+  { id: 'pdf-to-docx', category: 'pdf', label: 'PDF → DOCX', inputs: ['pdf'], output: 'docx', engine: 'pdfDocx', offline: true },
+  { id: 'pdf-to-txt', category: 'pdf', label: 'PDF → TXT', inputs: ['pdf'], output: 'txt', engine: 'pdfText', offline: true },
+  { id: 'pdf-to-html', category: 'pdf', label: 'PDF → HTML', inputs: ['pdf'], output: 'html', engine: 'pdfText', offline: true },
+  { id: 'pdf-to-jpg', category: 'pdf', label: 'PDF → JPG', inputs: ['pdf'], output: 'jpg', engine: 'pdfRender', offline: true },
+  { id: 'pdf-to-png', category: 'pdf', label: 'PDF → PNG', inputs: ['pdf'], output: 'png', engine: 'pdfRender', offline: true },
+  { id: 'pdf-to-webp', category: 'pdf', label: 'PDF → WEBP', inputs: ['pdf'], output: 'webp', engine: 'pdfRender', offline: true },
+  { id: 'docx-to-txt', category: 'document', label: 'DOCX → TXT', inputs: ['docx'], output: 'txt', engine: 'document', offline: true },
+  { id: 'docx-to-html', category: 'document', label: 'DOCX → HTML', inputs: ['docx'], output: 'html', engine: 'document', offline: true },
+  { id: 'txt-to-pdf', category: 'document', label: 'TXT → PDF', inputs: ['txt'], output: 'pdf', engine: 'pdfCreate', offline: true },
+  { id: 'txt-to-docx', category: 'document', label: 'TXT → DOCX', inputs: ['txt'], output: 'docx', engine: 'document', offline: true },
+  { id: 'txt-to-html', category: 'document', label: 'TXT → HTML', inputs: ['txt'], output: 'html', engine: 'document', offline: true },
+  { id: 'html-to-txt', category: 'document', label: 'HTML → TXT', inputs: ['html'], output: 'txt', engine: 'document', offline: true },
 ];

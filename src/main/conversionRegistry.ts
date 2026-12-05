@@ -85,14 +85,32 @@ export function getEngineAvailability(): EngineAvailability {
   };
 }
 
+function getPassedToolIds(): Set<string> | null {
+  try {
+    const p = path.resolve(process.cwd(), 'test-results/tools.json');
+    if (fs.existsSync(p)) {
+      const data = JSON.parse(fs.readFileSync(p, 'utf8'));
+      if (Array.isArray(data.passedIds)) {
+        return new Set(data.passedIds);
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
 export function getCompatibleFormats(sourceFormat: SupportedFormat): FormatOption[] {
   const availability = getEngineAvailability();
+  const passed = getPassedToolIds();
+  const normalizedSource = sourceFormat === 'jpeg' ? 'jpg' : sourceFormat;
   const seen = new Set<SupportedFormat>();
   const options: FormatOption[] = [];
 
   for (const tool of TOOLS_MANIFEST) {
-    if (!tool.tested || !availability[tool.engine]) continue;
-    if (!tool.inputs.includes(sourceFormat)) continue;
+    if (passed && !passed.has(tool.id)) continue;
+    if (!availability[tool.engine]) continue;
+    if (!tool.inputs.includes(normalizedSource)) continue;
     if (seen.has(tool.output)) continue;
     seen.add(tool.output);
     options.push({
@@ -112,10 +130,12 @@ export function getConversionEngine(
   targetFormat: SupportedFormat
 ): ConversionEngine | null {
   const availability = getEngineAvailability();
+  const passed = getPassedToolIds();
+  const normalizedSource = sourceFormat === 'jpeg' ? 'jpg' : sourceFormat;
   const match = TOOLS_MANIFEST.find(
     (t) =>
-      t.tested &&
-      t.inputs.includes(sourceFormat) &&
+      (!passed || passed.has(t.id)) &&
+      t.inputs.includes(normalizedSource) &&
       t.output === targetFormat &&
       availability[t.engine]
   );

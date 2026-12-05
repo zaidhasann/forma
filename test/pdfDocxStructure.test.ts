@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { execFileSync } from 'child_process';
+import AdmZip from 'adm-zip';
 import sharp from 'sharp';
 import { PDFDocument, PDFName, PDFString, StandardFonts, rgb } from 'pdf-lib';
 import { convertPdfToDocx } from '../src/main/services/pdf/pdfService';
@@ -67,16 +67,8 @@ describe('PDF -> DOCX structural assertions (unzipped XML)', () => {
     const outDocx = path.join(tmpDir, 'structured.docx');
     await convertPdfToDocx(fixturePdf, outDocx, () => {});
 
-    const zipPath = path.join(tmpDir, 'structured.zip');
-    fs.copyFileSync(outDocx, zipPath);
-    const zipOut = path.join(tmpDir, 'unzipped');
-    execFileSync('powershell', [
-      '-NoProfile',
-      '-Command',
-      `Expand-Archive -Path '${zipPath}' -DestinationPath '${zipOut}' -Force`,
-    ]);
-
-    const xml = fs.readFileSync(path.join(zipOut, 'word/document.xml'), 'utf8');
+    const zip = new AdmZip(outDocx);
+    const xml = zip.readAsText('word/document.xml');
     const tblCount = (xml.match(/<w:tbl>/g) || []).length;
     const tcCount = (xml.match(/<w:tc>/g) || []).length;
 
