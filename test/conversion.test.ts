@@ -10,7 +10,7 @@ import { convertImage } from '../src/main/services/image/imageService';
 import {
   convertPdfToDocx,
   convertPdfToHtml,
-  convertPdfToImage,
+  convertPdfToImageInChild,
   convertPdfToText,
   convertToPdf,
 } from '../src/main/services/pdf/pdfService';
@@ -29,7 +29,11 @@ describe('Data-driven conversion suite over TOOLS_MANIFEST', () => {
   });
 
   afterAll(() => {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    try {
+      fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    } catch {
+      // ignore Windows EBUSY on temp cleanup
+    }
     const outDir = path.resolve('test-results');
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(
@@ -56,7 +60,7 @@ describe('Data-driven conversion suite over TOOLS_MANIFEST', () => {
         expect(det.detectedFormat).toBe('pdf');
         expect(det.signatureVerified).toBe(true);
       } else if (tool.engine === 'pdfRender') {
-        const outs = await convertPdfToImage(
+        const outs = await convertPdfToImageInChild(
           inputPath,
           outPath,
           tool.output as 'png' | 'jpg' | 'webp',

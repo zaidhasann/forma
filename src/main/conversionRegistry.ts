@@ -85,19 +85,17 @@ export function getEngineAvailability(): EngineAvailability {
   };
 }
 
-function getPassedToolIds(): Set<string> | null {
+function getPassedToolIds(): Set<string> {
   try {
-    const p = path.resolve(process.cwd(), 'test-results/tools.json');
-    if (fs.existsSync(p)) {
-      const data = JSON.parse(fs.readFileSync(p, 'utf8'));
-      if (Array.isArray(data.passedIds)) {
-        return new Set(data.passedIds);
-      }
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const ids = require('../shared/tools/verified.generated.json') as string[];
+    if (Array.isArray(ids) && ids.length > 0) {
+      return new Set(ids);
     }
-  } catch {
-    // ignore
+  } catch (err) {
+    console.error('Failed to load verified.generated.json; exposing no tools:', err);
   }
-  return null;
+  return new Set();
 }
 
 export function getCompatibleFormats(sourceFormat: SupportedFormat): FormatOption[] {
@@ -108,7 +106,7 @@ export function getCompatibleFormats(sourceFormat: SupportedFormat): FormatOptio
   const options: FormatOption[] = [];
 
   for (const tool of TOOLS_MANIFEST) {
-    if (passed && !passed.has(tool.id)) continue;
+    if (!passed.has(tool.id)) continue;
     if (!availability[tool.engine]) continue;
     if (!tool.inputs.includes(normalizedSource)) continue;
     if (seen.has(tool.output)) continue;
@@ -134,7 +132,7 @@ export function getConversionEngine(
   const normalizedSource = sourceFormat === 'jpeg' ? 'jpg' : sourceFormat;
   const match = TOOLS_MANIFEST.find(
     (t) =>
-      (!passed || passed.has(t.id)) &&
+      passed.has(t.id) &&
       t.inputs.includes(normalizedSource) &&
       t.output === targetFormat &&
       availability[t.engine]

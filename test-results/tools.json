@@ -142,6 +142,15 @@
     "avi-to-ogg",
     "pdf-to-docx",
     "pdf-to-txt",
-    "pdf-to-html"
+    "pdf-to-html",
+    "pdf-to-jpg",
+    "pdf-to-png",
+    "pdf-to-webp",
+    "docx-to-txt",
+    "docx-to-html",
+    "txt-to-pdf",
+    "txt-to-docx",
+    "txt-to-html",
+    "html-to-txt"
   ]
 }

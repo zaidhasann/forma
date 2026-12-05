@@ -58,4 +58,13 @@ const outMd = path.resolve('docs/TOOLS.md');
 fs.mkdirSync(path.dirname(outMd), { recursive: true });
 fs.writeFileSync(outMd, mdLines.join('\n'));
 
-console.log(`Generated ${outJson} and ${outMd} (${testedTools.length} tested tools).`);
+const outVerified = path.resolve('src/shared/tools/verified.generated.json');
+fs.mkdirSync(path.dirname(outVerified), { recursive: true });
+fs.writeFileSync(outVerified, JSON.stringify(testedTools.map((t) => t.id), null, 2));
+
+if (testedTools.length < 100) {
+  console.error(`ERROR: Only ${testedTools.length} verified tools (< 100).`);
+  process.exit(1);
+}
+
+console.log(`Generated ${outJson}, ${outMd}, and ${outVerified} (${testedTools.length} tested tools).`);

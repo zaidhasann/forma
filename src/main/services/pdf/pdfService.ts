@@ -369,12 +369,11 @@ export async function convertPdfToImage(
 ): Promise<string[]> {
   if (signal?.aborted) throw new Error('Conversion cancelled');
   onProgress(10, 'Loading PDF...');
-  const pdfjs = await loadPdfJs();
-  const canvasMod = await import('@napi-rs/canvas');
+  const mupdf = await import('mupdf');
 
-  const data = new Uint8Array(await fs.readFile(inputPath));
-  const doc = await pdfjs.getDocument({ data, verbosity: 0, ...getPdfJsAssetUrls() }).promise;
-  const numPages = doc.numPages;
+  const data = await fs.readFile(inputPath);
+  const doc = mupdf.Document.openDocument(data, 'application/pdf');
+  const numPages = doc.countPages();
   const scale = options.scale ?? 2.0;
   const quality = options.quality ?? 92;
 
@@ -401,29 +400,21 @@ export async function convertPdfToImage(
   const outputPaths: string[] = [];
 
   try {
-    for (let i = 1; i <= numPages; i++) {
+    for (let i = 0; i < numPages; i++) {
       if (signal?.aborted) throw new Error('Conversion cancelled');
-      const pct = Math.round(15 + (i / numPages) * 80);
-      onProgress(pct, `Rendering page ${i}/${numPages}...`);
+      const pct = Math.round(15 + ((i + 1) / numPages) * 80);
+      onProgress(pct, `Rendering page ${i + 1}/${numPages}...`);
 
-      const page = await doc.getPage(i);
-      const viewport = page.getViewport({ scale });
-      const width = Math.ceil(viewport.width);
-      const height = Math.ceil(viewport.height);
+      const page = doc.loadPage(i);
+      const pixmap = page.toPixmap(
+        mupdf.Matrix.scale(scale, scale),
+        mupdf.ColorSpace.DeviceRGB,
+        false,
+        true
+      );
+      const pngBuf = Buffer.from(pixmap.asPNG());
 
-      const canvas = canvasMod.createCanvas(width, height);
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
-
-      await page.render({
-        canvasContext: ctx as never,
-        viewport,
-        canvas: canvas as never,
-      }).promise;
-
-      const pngBuf = canvas.toBuffer('image/png');
-      const pageNum = String(i).padStart(3, '0');
+      const pageNum = String(i + 1).padStart(3, '0');
       const pageOutPath =
         numPages === 1
           ? outputPath
@@ -440,7 +431,7 @@ export async function convertPdfToImage(
 
       const stat = await fs.stat(pageOutPath);
       if (!stat.isFile() || stat.size === 0) {
-        throw new Error(`Generated image for page ${i} is empty.`);
+        throw new Error(`Generated image for page ${i + 1} is empty.`);
       }
       outputPaths.push(pageOutPath);
     }
@@ -469,7 +460,9 @@ export function convertPdfToImageInChild(
       return;
     }
 
-    const workerPath = path.resolve(__dirname, 'pdfRenderWorker.js');
+    const localWorker = path.resolve(__dirname, 'pdfRenderWorker.js');
+    const distWorker = path.resolve(process.cwd(), 'dist-electron/main/services/pdf/pdfRenderWorker.js');
+    const workerPath = require('fs').existsSync(localWorker) ? localWorker : distWorker;
     const child = fork(workerPath, [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
     let settled = false;
 
@@ -477,12 +470,18 @@ export function convertPdfToImageInChild(
       signal?.removeEventListener('abort', onAbort);
     };
 
+    const cleanupPagesDir = async () => {
+      const dir = path.dirname(outputPath);
+      const baseName = path.basename(inputPath, path.extname(inputPath));
+      await fs.rm(path.join(dir, `${baseName}_pages`), { recursive: true, force: true }).catch(() => {});
+    };
+
     const onAbort = () => {
       if (!settled) {
         settled = true;
         child.kill('SIGKILL');
         cleanup();
-        reject(new Error('Conversion cancelled'));
+        void cleanupPagesDir().finally(() => reject(new Error('Conversion cancelled')));
       }
     };
 
@@ -510,7 +509,9 @@ export function convertPdfToImageInChild(
       if (!settled) {
         settled = true;
         cleanup();
-        reject(new Error(`PDF render worker exited unexpectedly (code=${code}, signal=${sig})`));
+        void cleanupPagesDir().finally(() =>
+          reject(new Error(`PDF render worker exited unexpectedly (code=${code}, signal=${sig})`))
+        );
       }
     });
 
@@ -538,7 +539,8 @@ export async function convertToPdf(
     const lineHeight = fontSize * 1.45;
 
     onProgress(50, 'Laying out text...');
-    const rawLines = text.replace(/\r\n/g, '\n').split('\n');
+    const safeText = text.replace(/[^\x20-\x7E\xA0-\xFF\r\n\t]/g, '?');
+    const rawLines = safeText.replace(/\r\n/g, '\n').split('\n');
     const wrappedLines: string[] = [];
 
     for (const rawLine of rawLines) {

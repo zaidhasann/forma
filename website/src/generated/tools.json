@@ -1,5 +1,5 @@
 {
-  "totalTestedTools": 143,
+  "totalTestedTools": 152,
   "categories": [
     {
       "category": "image",
@@ -350,7 +350,7 @@
     },
     {
       "category": "pdf",
-      "count": 10,
+      "count": 13,
       "inputs": [
         "JPG",
         "PNG",
@@ -365,7 +365,10 @@
         "PDF",
         "DOCX",
         "TXT",
-        "HTML"
+        "HTML",
+        "JPG",
+        "PNG",
+        "WEBP"
       ],
       "tools": [
         {
@@ -457,6 +460,33 @@
           ],
           "output": "html",
           "engine": "pdfText"
+        },
+        {
+          "id": "pdf-to-jpg",
+          "label": "PDF → JPG",
+          "inputs": [
+            "pdf"
+          ],
+          "output": "jpg",
+          "engine": "pdfRender"
+        },
+        {
+          "id": "pdf-to-png",
+          "label": "PDF → PNG",
+          "inputs": [
+            "pdf"
+          ],
+          "output": "png",
+          "engine": "pdfRender"
+        },
+        {
+          "id": "pdf-to-webp",
+          "label": "PDF → WEBP",
+          "inputs": [
+            "pdf"
+          ],
+          "output": "webp",
+          "engine": "pdfRender"
         }
       ]
     },
@@ -1380,6 +1410,77 @@
           ],
           "output": "gif",
           "engine": "ffmpeg"
+        }
+      ]
+    },
+    {
+      "category": "document",
+      "count": 6,
+      "inputs": [
+        "DOCX",
+        "TXT",
+        "HTML"
+      ],
+      "outputs": [
+        "TXT",
+        "HTML",
+        "PDF",
+        "DOCX"
+      ],
+      "tools": [
+        {
+          "id": "docx-to-txt",
+          "label": "DOCX → TXT",
+          "inputs": [
+            "docx"
+          ],
+          "output": "txt",
+          "engine": "document"
+        },
+        {
+          "id": "docx-to-html",
+          "label": "DOCX → HTML",
+          "inputs": [
+            "docx"
+          ],
+          "output": "html",
+          "engine": "document"
+        },
+        {
+          "id": "txt-to-pdf",
+          "label": "TXT → PDF",
+          "inputs": [
+            "txt"
+          ],
+          "output": "pdf",
+          "engine": "pdfCreate"
+        },
+        {
+          "id": "txt-to-docx",
+          "label": "TXT → DOCX",
+          "inputs": [
+            "txt"
+          ],
+          "output": "docx",
+          "engine": "document"
+        },
+        {
+          "id": "txt-to-html",
+          "label": "TXT → HTML",
+          "inputs": [
+            "txt"
+          ],
+          "output": "html",
+          "engine": "document"
+        },
+        {
+          "id": "html-to-txt",
+          "label": "HTML → TXT",
+          "inputs": [
+            "html"
+          ],
+          "output": "txt",
+          "engine": "document"
         }
       ]
     }
