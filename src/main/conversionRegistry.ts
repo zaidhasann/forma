@@ -57,12 +57,12 @@ export function getEngineAvailability(): EngineAvailability {
     pdfjsAvailable = false;
   }
 
-  let canvasAvailable = false;
+  let mupdfAvailable = false;
   try {
-    require.resolve('@napi-rs/canvas');
-    canvasAvailable = true;
+    require.resolve('mupdf');
+    mupdfAvailable = true;
   } catch {
-    canvasAvailable = false;
+    mupdfAvailable = false;
   }
 
   let docxAvailable = false;
@@ -76,7 +76,7 @@ export function getEngineAvailability(): EngineAvailability {
   return {
     sharp: true,
     pdfCreate: true,
-    pdfRender: pdfjsAvailable && canvasAvailable,
+    pdfRender: mupdfAvailable,
     pdfText: pdfjsAvailable,
     pdfDocx: pdfjsAvailable && docxAvailable,
     document: true,
@@ -86,15 +86,24 @@ export function getEngineAvailability(): EngineAvailability {
 }
 
 function getPassedToolIds(): Set<string> {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const ids = require('../shared/tools/verified.generated.json') as string[];
-    if (Array.isArray(ids) && ids.length > 0) {
-      return new Set(ids);
+  const candidates = [
+    path.resolve(__dirname, '../shared/tools/verified.generated.json'),
+    path.resolve(process.cwd(), 'src/shared/tools/verified.generated.json'),
+    path.resolve(process.resourcesPath || '', 'app.asar/src/shared/tools/verified.generated.json'),
+  ];
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate)) {
+        const ids = JSON.parse(fs.readFileSync(candidate, 'utf8')) as string[];
+        if (Array.isArray(ids) && ids.length > 0) {
+          return new Set(ids);
+        }
+      }
+    } catch {
+      // try next candidate
     }
-  } catch (err) {
-    console.error('Failed to load verified.generated.json; exposing no tools:', err);
   }
+  console.error('Failed to load verified.generated.json; exposing no tools.');
   return new Set();
 }
 

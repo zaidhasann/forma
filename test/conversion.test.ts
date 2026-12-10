@@ -89,12 +89,6 @@ describe('Data-driven conversion suite over TOOLS_MANIFEST', () => {
         expect(fs.statSync(outPath).size).toBeGreaterThan(0);
       }
       passedIds.add(tool.id);
-      const outDir = path.resolve('test-results');
-      fs.mkdirSync(outDir, { recursive: true });
-      fs.writeFileSync(
-        path.join(outDir, 'tools.json'),
-        JSON.stringify({ passedIds: Array.from(passedIds) }, null, 2)
-      );
     }, 30000);
   }
 

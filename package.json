@@ -15,6 +15,7 @@
     "package": "npm run build && electron-builder --win",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.main.json --noEmit",
     "manifest": "npm run build:main && node scripts/generate-manifest.mjs",
+    "pretest": "npm run build:main",
     "test": "vitest run"
   },
   "build": {
@@ -32,8 +33,14 @@
     "asarUnpack": [
       "node_modules/sharp/**/*",
       "node_modules/@img/**/*",
-      "node_modules/@napi-rs/**/*",
+      "node_modules/mupdf/**/*",
       "node_modules/ffmpeg-static/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "docs/THIRD_PARTY_LICENSES.md",
+        "to": "THIRD_PARTY_LICENSES.md"
+      }
     ],
     "win": {
       "icon": "build/icon.ico",
@@ -73,8 +80,10 @@
     "wait-on": "^9.0.4"
   },
   "dependencies": {
+    "@fontsource/noto-sans": "^5.3.0",
+    "@fontsource/noto-sans-devanagari": "^5.3.0",
     "@fontsource/prompt": "^5.3.0",
-    "@napi-rs/canvas": "^1.2.1",
+    "@pdf-lib/fontkit": "^1.1.1",
     "docx": "^9.6.1",
     "ffmpeg-static": "^5.3.0",
     "fluent-ffmpeg": "^2.1.3",

@@ -15,16 +15,12 @@ import {
   TextRun,
   WidthType,
 } from 'docx';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, rgb } from 'pdf-lib';
+import fontkit from '@pdf-lib/fontkit';
 import sharp from 'sharp';
 import { SupportedFormat } from '../../../shared/types/conversion';
 
 async function loadPdfJs() {
-  const canvasMod = await import('@napi-rs/canvas');
-  const g = globalThis as Record<string, unknown>;
-  if (!g.Path2D) {
-    g.Path2D = canvasMod.Path2D;
-  }
   return import('pdfjs-dist/legacy/build/pdf.mjs');
 }
 
@@ -460,9 +456,7 @@ export function convertPdfToImageInChild(
       return;
     }
 
-    const localWorker = path.resolve(__dirname, 'pdfRenderWorker.js');
-    const distWorker = path.resolve(process.cwd(), 'dist-electron/main/services/pdf/pdfRenderWorker.js');
-    const workerPath = require('fs').existsSync(localWorker) ? localWorker : distWorker;
+    const workerPath = path.resolve(process.cwd(), 'dist-electron/main/services/pdf/pdfRenderWorker.js');
     const child = fork(workerPath, [], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
     let settled = false;
 
@@ -529,68 +523,80 @@ export async function convertToPdf(
   const pdfDoc = await PDFDocument.create();
 
   if (sourceFormat === 'txt') {
+    pdfDoc.registerFontkit(fontkit);
+    const latinFontPath = require.resolve('@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff');
+    const devaFontPath = require.resolve(
+      '@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff'
+    );
+    const latinFont = await pdfDoc.embedFont(await fs.readFile(latinFontPath));
+    const devaFont = await pdfDoc.embedFont(await fs.readFile(devaFontPath));
+
     const text = await fs.readFile(inputPath, 'utf8');
-    const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const fontSize = 11;
     const margin = 48;
     const pageWidth = 595.28; // A4
     const pageHeight = 841.89;
-    const maxWidth = pageWidth - margin * 2;
     const lineHeight = fontSize * 1.45;
 
-    onProgress(50, 'Laying out text...');
-    const safeText = text.replace(/[^\x20-\x7E\xA0-\xFF\r\n\t]/g, '?');
-    const rawLines = safeText.replace(/\r\n/g, '\n').split('\n');
-    const wrappedLines: string[] = [];
-
-    for (const rawLine of rawLines) {
-      if (rawLine.trim() === '') {
-        wrappedLines.push('');
-        continue;
-      }
-      const words = rawLine.split(' ');
-      let current = '';
-      for (const word of words) {
-        const test = current ? `${current} ${word}` : word;
-        if (font.widthOfTextAtSize(test, fontSize) <= maxWidth) {
-          current = test;
-        } else {
-          if (current) wrappedLines.push(current);
-          current = word;
-        }
-      }
-      if (current) wrappedLines.push(current);
-    }
-
+    onProgress(50, 'Laying out Unicode text...');
+    const rawLines = text.replace(/\r\n/g, '\n').split('\n');
     let page = pdfDoc.addPage([pageWidth, pageHeight]);
     let y = pageHeight - margin;
 
-    for (const line of wrappedLines) {
+    for (const rawLine of rawLines) {
       if (y < margin + lineHeight) {
         page = pdfDoc.addPage([pageWidth, pageHeight]);
         y = pageHeight - margin;
       }
-      if (line) {
-        page.drawText(line, {
-          x: margin,
+      let x = margin;
+      for (const ch of Array.from(rawLine)) {
+        const isDeva = /[\u0900-\u097F]/.test(ch);
+        let chosenFont = isDeva ? devaFont : latinFont;
+        let glyphChar = ch;
+        try {
+          chosenFont.encodeText(glyphChar);
+        } catch {
+          chosenFont = latinFont;
+          glyphChar = '?';
+        }
+        const w = chosenFont.widthOfTextAtSize(glyphChar, fontSize);
+        if (x + w > pageWidth - margin) {
+          y -= lineHeight;
+          x = margin;
+          if (y < margin + lineHeight) {
+            page = pdfDoc.addPage([pageWidth, pageHeight]);
+            y = pageHeight - margin;
+          }
+        }
+        page.drawText(glyphChar, {
+          x,
           y,
           size: fontSize,
-          font,
+          font: chosenFont,
           color: rgb(0.1, 0.1, 0.1),
         });
+        x += w;
       }
       y -= lineHeight;
     }
   } else {
-    onProgress(45, 'Processing image for PDF...');
+    onProgress(45, 'Processing image for A4 PDF...');
     const pngBuffer = await sharp(inputPath).png().toBuffer();
     const image = await pdfDoc.embedPng(pngBuffer);
-    const page = pdfDoc.addPage([image.width, image.height]);
+    const pageWidth = 595.28; // A4
+    const pageHeight = 841.89;
+    const margin = 36;
+    const maxW = pageWidth - margin * 2;
+    const maxH = pageHeight - margin * 2;
+    const scale = Math.min(maxW / image.width, maxH / image.height, 1);
+    const drawW = image.width * scale;
+    const drawH = image.height * scale;
+    const page = pdfDoc.addPage([pageWidth, pageHeight]);
     page.drawImage(image, {
-      x: 0,
-      y: 0,
-      width: image.width,
-      height: image.height,
+      x: (pageWidth - drawW) / 2,
+      y: (pageHeight - drawH) / 2,
+      width: drawW,
+      height: drawH,
     });
   }
 

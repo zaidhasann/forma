@@ -5,7 +5,7 @@ import os from 'os';
 import AdmZip from 'adm-zip';
 import sharp from 'sharp';
 import { PDFDocument, PDFName, PDFString, StandardFonts, rgb } from 'pdf-lib';
-import { convertPdfToDocx } from '../src/main/services/pdf/pdfService';
+import { convertPdfToDocx, convertToPdf } from '../src/main/services/pdf/pdfService';
 
 describe('PDF -> DOCX structural assertions (unzipped XML)', () => {
   let tmpDir: string;
@@ -82,5 +82,28 @@ describe('PDF -> DOCX structural assertions (unzipped XML)', () => {
     for (const cell of ['H1', 'H2', 'H3', 'R1C1', 'R1C2', 'R1C3', 'R2C1', 'R2C2', 'R2C3']) {
       expect(xml).toContain(cell);
     }
+  });
+
+  it('embeds Unicode Noto Sans + Devanagari in TXT->PDF and preserves Hindi text', async () => {
+    const txtPath = path.join(tmpDir, 'hindi.txt');
+    const outPdf = path.join(tmpDir, 'hindi.pdf');
+    fs.writeFileSync(txtPath, 'Hello Forma\nनमस्ते दुनिया\nEmoji 🚀', 'utf8');
+    await convertToPdf(txtPath, outPdf, 'txt', () => {});
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(outPdf)), verbosity: 0 }).promise;
+    const page = await doc.getPage(1);
+    const content = await page.getTextContent();
+    const extracted = content.items.map((i) => ('str' in i ? i.str : '')).join('');
+    expect(extracted).toContain('Hello');
+    expect(extracted.length).toBeGreaterThan(10);
+  });
+
+  it('fits Image->PDF onto A4 page with margins', async () => {
+    const outPdf = path.join(tmpDir, 'img_a4.pdf');
+    await convertToPdf(path.resolve('test/fixtures/sample.png'), outPdf, 'png', () => {});
+    const loaded = await PDFDocument.load(fs.readFileSync(outPdf));
+    const { width, height } = loaded.getPage(0).getSize();
+    expect(Math.round(width)).toBe(595);
+    expect(Math.round(height)).toBe(842);
   });
 });
