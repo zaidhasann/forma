@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import fs from 'fs/promises';
 import path from 'path';
 import { BrowserWindow } from 'electron';
@@ -61,9 +62,11 @@ export class ConversionManager {
         case 'sharp':
           await convertImage(inputPath, outputPath, targetFormat, emitProgress, controller.signal);
           break;
-        case 'pdfCreate':
-          await convertToPdf(inputPath, outputPath, sourceFormat, emitProgress);
+        case 'pdfCreate': {
+          const res = await convertToPdf(inputPath, outputPath, sourceFormat, emitProgress);
+          warning = res?.warning;
           break;
+        }
         case 'pdfRender':
           if (
             targetFormat !== 'png' &&

@@ -1,11 +1,33 @@
 # Third-Party Licenses
 
-Total packages scanned: **355**
+Total packages scanned: **358** (Runtime dependencies: **15**)
+
+## Runtime Dependencies
+
+| Package | Version | License |
+|---|---|---|
+| @fontsource/noto-sans | 5.3.0 | OFL-1.1 |
+| @fontsource/noto-sans-devanagari | 5.3.0 | OFL-1.1 |
+| @fontsource/prompt | 5.3.0 | OFL-1.1 |
+| @pdf-lib/fontkit | 1.1.1 | MIT |
+| docx | 9.16.2 | MIT |
+| ffmpeg-static | 5.3.0 | GPL-3.0-or-later |
+| fluent-ffmpeg | 2.1.3 | MIT |
+| lucide-react | 1.87.0 | ISC |
+| mammoth | 1.13.0 | BSD-2-Clause |
+| mupdf | 1.28.6 | AGPL-3.0-or-later |
+| pdf-lib | 1.17.1 | MIT |
+| pdfjs-dist | 5.6.205 | Apache-2.0 |
+| react | 19.3.1 | MIT |
+| react-dom | 19.3.1 | MIT |
+| sharp | 0.34.5 | Apache-2.0 |
 
 ## Non-Permissive / Copyleft / Other Licenses
 
 | Package | Version | License |
 |---|---|---|
+| @fontsource/noto-sans | 5.3.0 | OFL-1.1 |
+| @fontsource/noto-sans-devanagari | 5.3.0 | OFL-1.1 |
 | @fontsource/prompt | 5.3.0 | OFL-1.1 |
 | @img/sharp-win32-x64 | 0.34.5 | Apache-2.0 AND LGPL-3.0-or-later |
 | argparse | 2.0.1 | Python-2.0 |
@@ -28,6 +50,83 @@ Total packages scanned: **355**
 | type-fest | 0.13.1 | (MIT OR CC0-1.0) |
 | utf8-byte-length | 1.0.5 | (WTFPL OR MIT) |
 
+## Bundled FFmpeg (`ffmpeg-static`)
+
+```
+ffmpeg version 6.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2023 the FFmpeg developers
+built with gcc 12.2.0 (Rev10, Built by MSYS2 project)
+configuration: --enable-gpl --enable-version3 --enable-static --pkg-config=pkgconf --disable-w32threads --disable-autodetect --enable-fontconfig --enable-iconv --enable-gnutls --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-ffnvcodec --enable-nvdec --enable-nvenc --enable-dxva2 --enable-d3d11va --enable-libvpl --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband
+libavutil      58. 29.100 / 58. 29.100
+libavcodec     60. 31.102 / 60. 31.102
+libavformat    60. 16.100 / 60. 16.100
+libavdevice    60.  3.100 / 60.  3.100
+libavfilter     9. 12.100 /  9. 12.100
+libswscale      7.  5.100 /  7.  5.100
+libswresample   4. 12.100 /  4. 12.100
+libpostproc    57.  3.100 / 57.  3.100
+```
+
+### FFmpeg Build Configuration
+
+```
+configuration:
+    --enable-gpl
+    --enable-version3
+    --enable-static
+    --pkg-config=pkgconf
+    --disable-w32threads
+    --disable-autodetect
+    --enable-fontconfig
+    --enable-iconv
+    --enable-gnutls
+    --enable-libxml2
+    --enable-gmp
+    --enable-bzlib
+    --enable-lzma
+    --enable-zlib
+    --enable-libsrt
+    --enable-libssh
+    --enable-libzmq
+    --enable-avisynth
+    --enable-sdl2
+    --enable-libwebp
+    --enable-libx264
+    --enable-libx265
+    --enable-libxvid
+    --enable-libaom
+    --enable-libopenjpeg
+    --enable-libvpx
+    --enable-mediafoundation
+    --enable-libass
+    --enable-libfreetype
+    --enable-libfribidi
+    --enable-libharfbuzz
+    --enable-libvidstab
+    --enable-libvmaf
+    --enable-libzimg
+    --enable-amf
+    --enable-cuda-llvm
+    --enable-cuvid
+    --enable-ffnvcodec
+    --enable-nvdec
+    --enable-nvenc
+    --enable-dxva2
+    --enable-d3d11va
+    --enable-libvpl
+    --enable-libgme
+    --enable-libopenmpt
+    --enable-libopencore-amrwb
+    --enable-libmp3lame
+    --enable-libtheora
+    --enable-libvo-amrwbenc
+    --enable-libgsm
+    --enable-libopencore-amrnb
+    --enable-libopus
+    --enable-libspeex
+    --enable-libvorbis
+    --enable-librubberband
+```
+
 ## All Packages
 
 | Package | Version | License |
@@ -42,6 +141,8 @@ Total packages scanned: **355**
 | @electron/universal | 2.0.3 | MIT |
 | @electron/windows-sign | 1.2.2 | BSD-2-Clause |
 | @emnapi/runtime | 1.11.3 | MIT |
+| @fontsource/noto-sans | 5.3.0 | OFL-1.1 |
+| @fontsource/noto-sans-devanagari | 5.3.0 | OFL-1.1 |
 | @fontsource/prompt | 5.3.0 | OFL-1.1 |
 | @hapi/address | 5.1.1 | BSD-3-Clause |
 | @hapi/formula | 3.0.2 | BSD-3-Clause |
@@ -61,6 +162,7 @@ Total packages scanned: **355**
 | @malept/flatpak-bundler | 0.4.0 | MIT |
 | @noble/hashes | 1.8.0 | MIT |
 | @oxc-project/types | 0.160.0 | MIT |
+| @pdf-lib/fontkit | 1.1.1 | MIT |
 | @pdf-lib/standard-fonts | 1.0.0 | MIT |
 | @pdf-lib/upng | 1.0.1 | MIT |
 | @peculiar/asn1-schema | 2.11.1 | MIT |

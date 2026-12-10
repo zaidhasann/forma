@@ -37,9 +37,9 @@ export function Starfield() {
             left: s.left,
             width: `${s.size}px`,
             height: `${s.size}px`,
-            opacity: s.opacity,
+            opacity: Math.min(0.85, s.opacity + 0.18),
           }}
-          className={`absolute rounded-full bg-white/90 ${s.blur} shadow-[0_0_12px_2px_rgba(255,255,255,0.45)]`}
+          className={`absolute rounded-full bg-white ${s.blur} shadow-[0_0_18px_4px_rgba(255,255,255,0.65)]`}
         />
       ))}
     </div>

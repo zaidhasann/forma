@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fs from 'fs';
 import path from 'path';
@@ -5,7 +6,18 @@ import os from 'os';
 import AdmZip from 'adm-zip';
 import sharp from 'sharp';
 import { PDFDocument, PDFName, PDFString, StandardFonts, rgb } from 'pdf-lib';
-import { convertPdfToDocx, convertToPdf } from '../src/main/services/pdf/pdfService';
+import {
+  convertPdfToDocx,
+  convertPdfToHtml,
+  convertPdfToImageInChild,
+  convertPdfToText,
+  convertToPdf,
+  deleteFirstPage,
+  extractFirstPage,
+  mergePdfs,
+  rotatePdf90,
+  splitPdf,
+} from '../src/main/services/pdf/pdfService';
 
 describe('PDF -> DOCX structural assertions (unzipped XML)', () => {
   let tmpDir: string;
@@ -87,15 +99,45 @@ describe('PDF -> DOCX structural assertions (unzipped XML)', () => {
   it('embeds Unicode Noto Sans + Devanagari in TXT->PDF and preserves Hindi text', async () => {
     const txtPath = path.join(tmpDir, 'hindi.txt');
     const outPdf = path.join(tmpDir, 'hindi.pdf');
-    fs.writeFileSync(txtPath, 'Hello Forma\nनमस्ते दुनिया\nEmoji 🚀', 'utf8');
-    await convertToPdf(txtPath, outPdf, 'txt', () => {});
+    fs.writeFileSync(txtPath, 'Hello Forma\nनमस्ते दुनिया\nहिन्दी में कनवर्ज़न जाँच\nEmoji 🚀 end', 'utf8');
+    const res = await convertToPdf(txtPath, outPdf, 'txt', () => {});
+    expect(res.warning).toContain('could not be rendered');
+
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
     const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(outPdf)), verbosity: 0 }).promise;
     const page = await doc.getPage(1);
     const content = await page.getTextContent();
     const extracted = content.items.map((i) => ('str' in i ? i.str : '')).join('');
     expect(extracted).toContain('Hello');
-    expect(extracted.length).toBeGreaterThan(10);
+    expect(extracted).toContain('नम');
+    expect(extracted).toContain('Emoji ? end');
+
+    const rendered = await convertPdfToImageInChild(outPdf, path.join(tmpDir, 'hindi_p1.png'), 'png', () => {});
+    const stats = await sharp(rendered[0]).stats();
+    expect(stats.channels[0].min).toBeLessThan(200);
+  });
+
+  it('supports merge, split, extractFirstPage, rotatePdf90, and deleteFirstPage', async () => {
+    const samplePdf = path.resolve('test/fixtures/sample.pdf'); // 2 pages
+    const mergedOut = path.join(tmpDir, 'merged.pdf');
+    await mergePdfs([samplePdf, samplePdf], mergedOut);
+    expect((await PDFDocument.load(fs.readFileSync(mergedOut))).getPageCount()).toBe(4);
+
+    const splitDir = path.join(tmpDir, 'split_pages');
+    const splitOuts = await splitPdf(samplePdf, splitDir);
+    expect(splitOuts.length).toBe(2);
+
+    const extractedOut = path.join(tmpDir, 'first.pdf');
+    await extractFirstPage(samplePdf, extractedOut);
+    expect((await PDFDocument.load(fs.readFileSync(extractedOut))).getPageCount()).toBe(1);
+
+    const rotatedOut = path.join(tmpDir, 'rotated.pdf');
+    await rotatePdf90(samplePdf, rotatedOut);
+    expect((await PDFDocument.load(fs.readFileSync(rotatedOut))).getPage(0).getRotation().angle).toBe(90);
+
+    const deletedOut = path.join(tmpDir, 'deleted.pdf');
+    await deleteFirstPage(samplePdf, deletedOut);
+    expect((await PDFDocument.load(fs.readFileSync(deletedOut))).getPageCount()).toBe(1);
   });
 
   it('fits Image->PDF onto A4 page with margins', async () => {

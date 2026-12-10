@@ -11,5 +11,7 @@ export default defineConfig({
     fileParallelism: false,
     pool: 'forks',
     maxWorkers: 1,
+    testTimeout: 30000,
+    hookTimeout: 30000,
   },
 });

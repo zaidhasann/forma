@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 export type FileCategory = 'image' | 'pdf' | 'document' | 'audio' | 'video' | 'unknown';
 
 export type SupportedFormat =

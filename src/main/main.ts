@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { app, dialog, ipcMain, shell } from 'electron';
 import { ConversionRequest, SupportedFormat } from '../shared/types/conversion';
 import { ConversionManager } from './conversionManager';

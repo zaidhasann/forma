@@ -1,5 +1,8 @@
-import { BrowserWindow, screen } from 'electron';
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { BrowserWindow, Menu, screen, shell } from 'electron';
 import path from 'path';
+
+const SUPPORT_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || '';
 
 export class WindowManager {
   private window: BrowserWindow | null = null;
@@ -51,6 +54,38 @@ export class WindowManager {
 
     this.window.on('closed', () => {
       this.window = null;
+    });
+
+    this.window.webContents.on('context-menu', () => {
+      const template: Electron.MenuItemConstructorOptions[] = [
+        {
+          label: 'Always on top',
+          type: 'checkbox',
+          checked: this.alwaysOnTop,
+          click: () => {
+            this.toggleAlwaysOnTop();
+          },
+        },
+        { label: 'Minimize', click: () => this.minimize() },
+        ...(SUPPORT_SITE_URL
+          ? [
+              {
+                label: 'Support Forma',
+                click: () => {
+                  try {
+                    const target = new URL('/#support', SUPPORT_SITE_URL);
+                    void shell.openExternal(target.toString());
+                  } catch {
+                    // ignore invalid URL
+                  }
+                },
+              },
+            ]
+          : []),
+        { type: 'separator' },
+        { label: 'Quit', role: 'quit' },
+      ];
+      Menu.buildFromTemplate(template).popup({ window: this.window ?? undefined });
     });
 
     return this.window;

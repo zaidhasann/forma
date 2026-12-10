@@ -4,7 +4,7 @@
   "description": "Forma — A native desktop file conversion widget",
   "main": "dist-electron/main/main.js",
   "author": "Forma",
-  "license": "ISC",
+  "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev:vite": "vite",
     "dev:electron": "tsc -p tsconfig.main.json && electron .",
@@ -40,6 +40,18 @@
       {
         "from": "docs/THIRD_PARTY_LICENSES.md",
         "to": "THIRD_PARTY_LICENSES.md"
+      },
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "docs/SOURCES.md",
+        "to": "SOURCES.md"
+      },
+      {
+        "from": "resources/fonts",
+        "to": "fonts"
       }
     ],
     "win": {
@@ -72,6 +84,7 @@
     "concurrently": "^9.2.1",
     "electron": "^41.1.1",
     "electron-builder": "^26.8.1",
+    "jsqr": "^1.4.0",
     "png-to-ico": "^3.0.2",
     "tailwindcss": "^4.2.2",
     "typescript": "^6.0.2",
@@ -94,6 +107,7 @@
     "pdfjs-dist": "^5.6.205",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "regenerator-runtime": "^0.14.1",
     "sharp": "^0.34.5"
   }
 }

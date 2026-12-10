@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import sharp from 'sharp';
 import { SupportedFormat } from '../../../shared/types/conversion';
 

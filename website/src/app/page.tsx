@@ -229,7 +229,10 @@ export default function HomePage() {
             <a href="#showcase" className="hover:text-zinc-300">Orbit</a>
             <a href="#download" className="hover:text-zinc-300">Download</a>
             <Link href="/privacy" className="hover:text-zinc-300">Privacy</Link>
-            <a href="#support" className="hover:text-zinc-300">Support</a>
+            <Link href="/licenses" className="hover:text-zinc-300">Licenses</Link>
+            {(SITE_CONFIG.upiId || SITE_CONFIG.kofiUsername) && (
+              <a href="#support" className="hover:text-zinc-300">Support</a>
+            )}
           </div>
         </div>
       </footer>

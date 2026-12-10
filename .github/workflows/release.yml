@@ -36,6 +36,8 @@ jobs:
       - run: npm test
       - run: npm run manifest
       - run: git diff --exit-code src/shared/tools/verified.generated.json
+      - run: node scripts/generate-licenses.mjs
+      - run: git diff --exit-code docs/THIRD_PARTY_LICENSES.md
       - run: npm run build
       - run: node scripts/smoke-packaged.mjs
       - run: npm run package

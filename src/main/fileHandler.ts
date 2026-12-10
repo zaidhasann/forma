@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import fs from 'fs/promises';
 import path from 'path';
 import { FORMAT_CATEGORIES, MIME_TYPES } from '../shared/constants/formats';

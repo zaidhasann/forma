@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { FileCategory, SupportedFormat } from '../types/conversion';
 
 export const FORMAT_LABELS: Record<SupportedFormat, string> = {

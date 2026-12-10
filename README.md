@@ -42,3 +42,15 @@ NEXT_PUBLIC_DOWNLOAD_URL=https://github.com/YOUR_ORG/forma/releases/latest/downl
 NEXT_PUBLIC_RAZORPAY_KEY_ID=
 NEXT_PUBLIC_KOFI_USERNAME=
 ```
+
+## License
+
+Forma is licensed under **AGPL-3.0-or-later** (see [LICENSE](LICENSE)).
+
+Bundled components include `mupdf` (`AGPL-3.0-or-later`), `ffmpeg-static` (`GPL-3.0-or-later`, executed as a separate process), `sharp` / `libvips` (`Apache-2.0 AND LGPL-3.0-or-later`), and `Prompt` / `Noto Sans` fonts (`OFL-1.1`). See [docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md) for full notices and [docs/SOURCES.md](docs/SOURCES.md) for source/rebuild details (each release's source is tagged on GitHub).
+
+## Support
+
+Support is completely optional. Every feature in Forma stays free and offline; optional contributions are available on the website's `#support` section.
+
+

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { ConversionEngine, FileCategory, SupportedFormat } from '../types/conversion';
 
 export interface ToolDefinition {

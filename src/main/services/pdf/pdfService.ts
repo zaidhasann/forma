@@ -1,6 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
 import { fork } from 'child_process';
 import fs from 'fs/promises';
 import path from 'path';
+import 'regenerator-runtime/runtime';
 import {
   Document,
   ExternalHyperlink,
@@ -513,23 +515,28 @@ export function convertPdfToImageInChild(
   });
 }
 
+function resolveFontPath(fileName: string): string {
+  const packaged = path.join(process.resourcesPath || '', 'fonts', fileName);
+  if (require('fs').existsSync(packaged)) return packaged;
+  return path.resolve(process.cwd(), 'resources/fonts', fileName);
+}
+
 export async function convertToPdf(
   inputPath: string,
   outputPath: string,
   sourceFormat: SupportedFormat,
   onProgress: (percent: number, status: string) => void
-): Promise<void> {
+): Promise<{ warning?: string }> {
   onProgress(20, 'Creating PDF document...');
   const pdfDoc = await PDFDocument.create();
+  let unsupportedCount = 0;
 
   if (sourceFormat === 'txt') {
     pdfDoc.registerFontkit(fontkit);
-    const latinFontPath = require.resolve('@fontsource/noto-sans/files/noto-sans-latin-400-normal.woff');
-    const devaFontPath = require.resolve(
-      '@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff'
+    const latinFont = await pdfDoc.embedFont(await fs.readFile(resolveFontPath('NotoSans.ttf')));
+    const devaFont = await pdfDoc.embedFont(
+      await fs.readFile(resolveFontPath('NotoSansDevanagari.ttf'))
     );
-    const latinFont = await pdfDoc.embedFont(await fs.readFile(latinFontPath));
-    const devaFont = await pdfDoc.embedFont(await fs.readFile(devaFontPath));
 
     const text = await fs.readFile(inputPath, 'utf8');
     const fontSize = 11;
@@ -548,19 +555,33 @@ export async function convertToPdf(
         page = pdfDoc.addPage([pageWidth, pageHeight]);
         y = pageHeight - margin;
       }
-      let x = margin;
+
+      // Segment line into runs by script (Devanagari vs Latin/other)
+      const runs: Array<{ text: string; isDeva: boolean }> = [];
       for (const ch of Array.from(rawLine)) {
         const isDeva = /[\u0900-\u097F]/.test(ch);
-        let chosenFont = isDeva ? devaFont : latinFont;
-        let glyphChar = ch;
-        try {
-          chosenFont.encodeText(glyphChar);
-        } catch {
-          chosenFont = latinFont;
-          glyphChar = '?';
+        const fontToTest = isDeva ? devaFont : latinFont;
+        const cp = ch.codePointAt(0) ?? 0;
+        let safeCh = ch;
+        let chIsDeva = isDeva;
+        if (!fontToTest.getCharacterSet().includes(cp)) {
+          unsupportedCount++;
+          safeCh = '?';
+          chIsDeva = false;
         }
-        const w = chosenFont.widthOfTextAtSize(glyphChar, fontSize);
-        if (x + w > pageWidth - margin) {
+        const last = runs[runs.length - 1];
+        if (last && last.isDeva === chIsDeva) {
+          last.text += safeCh;
+        } else {
+          runs.push({ text: safeCh, isDeva: chIsDeva });
+        }
+      }
+
+      let x = margin;
+      for (const run of runs) {
+        const f = run.isDeva ? devaFont : latinFont;
+        const w = f.widthOfTextAtSize(run.text, fontSize);
+        if (x + w > pageWidth - margin && x > margin) {
           y -= lineHeight;
           x = margin;
           if (y < margin + lineHeight) {
@@ -568,11 +589,11 @@ export async function convertToPdf(
             y = pageHeight - margin;
           }
         }
-        page.drawText(glyphChar, {
+        page.drawText(run.text, {
           x,
           y,
           size: fontSize,
-          font: chosenFont,
+          font: f,
           color: rgb(0.1, 0.1, 0.1),
         });
         x += w;
@@ -604,4 +625,57 @@ export async function convertToPdf(
   const pdfBytes = await pdfDoc.save();
   await fs.writeFile(outputPath, pdfBytes);
   onProgress(100, 'PDF created');
+  return unsupportedCount > 0
+    ? { warning: `${unsupportedCount} character(s) could not be rendered` }
+    : {};
+}
+
+export async function mergePdfs(inputPaths: string[], outputPath: string): Promise<void> {
+  const merged = await PDFDocument.create();
+  for (const p of inputPaths) {
+    const src = await PDFDocument.load(await fs.readFile(p));
+    const pages = await merged.copyPages(src, src.getPageIndices());
+    for (const page of pages) merged.addPage(page);
+  }
+  await fs.writeFile(outputPath, await merged.save());
+}
+
+export async function splitPdf(inputPath: string, outDir: string): Promise<string[]> {
+  await fs.mkdir(outDir, { recursive: true });
+  const src = await PDFDocument.load(await fs.readFile(inputPath));
+  const outs: string[] = [];
+  for (let i = 0; i < src.getPageCount(); i++) {
+    const single = await PDFDocument.create();
+    const [copied] = await single.copyPages(src, [i]);
+    single.addPage(copied);
+    const outPath = path.join(outDir, `page-${String(i + 1).padStart(3, '0')}.pdf`);
+    await fs.writeFile(outPath, await single.save());
+    outs.push(outPath);
+  }
+  return outs;
+}
+
+export async function extractFirstPage(inputPath: string, outputPath: string): Promise<void> {
+  const src = await PDFDocument.load(await fs.readFile(inputPath));
+  const out = await PDFDocument.create();
+  const [first] = await out.copyPages(src, [0]);
+  out.addPage(first);
+  await fs.writeFile(outputPath, await out.save());
+}
+
+export async function rotatePdf90(inputPath: string, outputPath: string): Promise<void> {
+  const { degrees } = await import('pdf-lib');
+  const doc = await PDFDocument.load(await fs.readFile(inputPath));
+  for (const page of doc.getPages()) {
+    page.setRotation(degrees((page.getRotation().angle + 90) % 360));
+  }
+  await fs.writeFile(outputPath, await doc.save());
+}
+
+export async function deleteFirstPage(inputPath: string, outputPath: string): Promise<void> {
+  const doc = await PDFDocument.load(await fs.readFile(inputPath));
+  if (doc.getPageCount() > 1) {
+    doc.removePage(0);
+  }
+  await fs.writeFile(outputPath, await doc.save());
 }
