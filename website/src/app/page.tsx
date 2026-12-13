@@ -195,15 +195,22 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="hidden md:block shrink-0">
+              <div className="hidden md:flex flex-col items-end gap-1.5 shrink-0">
                 {release ? (
-                  <a
-                    href={release.downloadUrl}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm transition-colors"
-                  >
-                    <Download className="w-4 h-4" />
-                    Download {release.fileName}
-                  </a>
+                  <>
+                    <a
+                      href={release.downloadUrl}
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm transition-colors"
+                    >
+                      <Download className="w-4 h-4" />
+                      Download {release.fileName}
+                    </a>
+                    {release.downloadCount > 0 && (
+                      <span className="text-[11px] font-mono text-zinc-400">
+                        Downloaded {release.downloadCount} {release.downloadCount === 1 ? 'time' : 'times'}
+                      </span>
+                    )}
+                  </>
                 ) : (
                   <span className="inline-flex items-center px-5 py-2.5 rounded-full bg-white/[0.05] border border-white/10 text-xs font-medium text-zinc-300">
                     Coming soon
