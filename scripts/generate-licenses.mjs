@@ -9,7 +9,7 @@ const nmDir = path.resolve('node_modules');
 const entries = [];
 
 const PLATFORM_OPTIONAL_RE =
-  /^(@img\/sharp-|lightningcss-|@rolldown\/|@esbuild\/|@rollup\/|@tailwindcss\/oxide-)/;
+  /^(@img\/sharp-|lightningcss-|@rolldown\/|@esbuild\/|@rollup\/|@tailwindcss\/oxide-|@emnapi\/runtime$|napi-windows-process-start-time$)/;
 
 function resolveLicense(pkg) {
   if (typeof pkg.license === 'string' && pkg.license.trim()) {

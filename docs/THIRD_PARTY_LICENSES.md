@@ -1,6 +1,6 @@
 # Third-Party Licenses
 
-Total packages scanned: **368** (Runtime dependencies: **16**)
+Total packages scanned: **366** (Runtime dependencies: **16**)
 
 > Note: Platform-specific optional native packages (`@img/sharp-*`, `lightningcss-*`, `@rolldown/*`, `@esbuild/*`, `@rollup/*`, `@tailwindcss/oxide-*`) are omitted from the cross-platform table below. The Windows installer ships the `win32-x64` native binaries for `sharp` (`@img/sharp-win32-x64` / `libvips`, LGPL-3.0-or-later) and `ffmpeg-static` (GPL-3.0-or-later).
 
@@ -67,7 +67,6 @@ The exact FFmpeg version and `-buildconf` output for the bundled Windows binary 
 | @electron/rebuild | 4.2.1 | MIT |
 | @electron/universal | 2.0.3 | MIT |
 | @electron/windows-sign | 1.2.2 | BSD-2-Clause |
-| @emnapi/runtime | 1.11.3 | MIT |
 | @fontsource/noto-sans | 5.3.0 | OFL-1.1 |
 | @fontsource/noto-sans-devanagari | 5.3.0 | OFL-1.1 |
 | @fontsource/prompt | 5.3.0 | OFL-1.1 |
@@ -298,7 +297,6 @@ The exact FFmpeg version and `-buildconf` output for the bundled Windows binary 
 | ms | 2.1.3 | MIT |
 | mupdf | 1.28.6 | AGPL-3.0-or-later |
 | nanoid | 3.3.20 | MIT |
-| napi-windows-process-start-time | 0.1.0 | MIT |
 | node-abi | 4.43.0 | MIT |
 | node-api-version | 0.2.1 | MIT |
 | node-gyp | 12.4.0 | MIT |
