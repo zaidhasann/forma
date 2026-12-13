@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
 import jsQR from 'jsqr';
-import QRCode from '../website/node_modules/qrcode';
+import QRCode from 'qrcode';
 import { buildUpiUrl } from '../website/src/lib/upi';
 
 describe('UPI donation URL builder & QR round-trip', () => {
