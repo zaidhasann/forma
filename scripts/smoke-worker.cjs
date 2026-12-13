@@ -53,6 +53,13 @@ function verifyResourcePaths() {
 async function main() {
   const { ffmpegPath } = verifyResourcePaths();
 
+  const { getCompatibleFormats } = require(path.join(asarDir, 'dist-electron', 'main', 'conversionRegistry.js'));
+  const pdfFormats = getCompatibleFormats('pdf');
+  if (!Array.isArray(pdfFormats) || pdfFormats.length === 0) {
+    throw new Error('getCompatibleFormats("pdf") returned empty in packaged app');
+  }
+  console.log(`Registry check: pdf has ${pdfFormats.length} compatible formats`);
+
   const distMain = path.join(asarDir, 'dist-electron', 'main', 'services');
   const { convertImage } = require(path.join(distMain, 'image', 'imageService.js'));
   const { convertMedia } = require(path.join(distMain, 'audio', 'mediaService.js'));

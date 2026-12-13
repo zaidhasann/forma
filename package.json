@@ -9,7 +9,7 @@
     "dev:vite": "vite",
     "dev:electron": "tsc -p tsconfig.main.json && electron .",
     "dev": "concurrently -k \"npm run dev:vite\" \"wait-on http://localhost:5173 && npm run dev:electron\"",
-    "build:main": "tsc -p tsconfig.main.json",
+    "build:main": "tsc -p tsconfig.main.json && node -e \"require('fs').copyFileSync('src/shared/tools/verified.generated.json', 'dist-electron/shared/tools/verified.generated.json')\"",
     "build:renderer": "vite build",
     "build": "npm run build:main && npm run build:renderer",
     "package": "npm run build && electron-builder --win --publish never",
