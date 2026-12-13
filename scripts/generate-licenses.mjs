@@ -1,24 +1,41 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import fs from 'fs';
 import path from 'path';
-import { execFileSync } from 'child_process';
-import { createRequire } from 'module';
 
-const require = createRequire(import.meta.url);
 const pkgJson = JSON.parse(fs.readFileSync(path.resolve('package.json'), 'utf8'));
 const runtimeDeps = new Set(Object.keys(pkgJson.dependencies || {}));
 
 const nmDir = path.resolve('node_modules');
 const entries = [];
 
+const PLATFORM_OPTIONAL_RE =
+  /^(@img\/sharp-|lightningcss-|@rolldown\/|@esbuild\/|@rollup\/|@tailwindcss\/oxide-)/;
+
+function resolveLicense(pkg) {
+  if (typeof pkg.license === 'string' && pkg.license.trim()) {
+    return pkg.license.trim();
+  }
+  if (pkg.license && typeof pkg.license.type === 'string' && pkg.license.type.trim()) {
+    return pkg.license.type.trim();
+  }
+  if (Array.isArray(pkg.licenses) && pkg.licenses.length > 0) {
+    const types = pkg.licenses
+      .map((l) => (typeof l === 'string' ? l : l?.type))
+      .filter(Boolean);
+    if (types.length > 0) return types.join(' OR ');
+  }
+  return 'UNKNOWN';
+}
+
 function readPkg(pkgPath) {
   try {
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-    const license =
-      typeof pkg.license === 'string'
-        ? pkg.license
-        : pkg.license?.type || 'UNKNOWN';
-    entries.push({ name: pkg.name, version: pkg.version, license });
+    if (!pkg.name || PLATFORM_OPTIONAL_RE.test(pkg.name)) return;
+    entries.push({
+      name: pkg.name,
+      version: pkg.version,
+      license: resolveLicense(pkg),
+    });
   } catch {
     // ignore
   }
@@ -36,22 +53,11 @@ for (const item of fs.readdirSync(nmDir)) {
   }
 }
 
-entries.sort((a, b) => a.name.localeCompare(b.name));
+// Locale-independent comparator for deterministic output on Windows and Linux
+entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
 const permissiveRe = /^(MIT|ISC|BSD(-[23]-Clause)?|Apache-2\.0|0BSD|CC0-1\.0|Unlicense)$/i;
 const nonPermissive = entries.filter((e) => !permissiveRe.test(e.license));
-
-let ffmpegVersion = 'unavailable';
-let ffmpegBuildconf = 'unavailable';
-try {
-  const ffmpegStatic = require('ffmpeg-static');
-  if (ffmpegStatic && fs.existsSync(ffmpegStatic)) {
-    ffmpegVersion = execFileSync(ffmpegStatic, ['-version'], { encoding: 'utf8' }).trim();
-    ffmpegBuildconf = execFileSync(ffmpegStatic, ['-buildconf'], { encoding: 'utf8' }).trim();
-  }
-} catch {
-  // ignore
-}
 
 const runtimeEntries = entries.filter((e) => runtimeDeps.has(e.name));
 const ALLOWLIST = new Set([
@@ -71,6 +77,13 @@ const ALLOWLIST = new Set([
   'Python-2.0',
   'BlueOak-1.0.0',
 ]);
+
+const unknownRuntime = runtimeEntries.filter((e) => e.license === 'UNKNOWN');
+if (unknownRuntime.length > 0) {
+  console.error('Runtime dependencies with UNKNOWN license:', unknownRuntime);
+  process.exit(1);
+}
+
 const disallowed = runtimeEntries.filter((e) => !ALLOWLIST.has(e.license));
 if (disallowed.length > 0) {
   console.error('Disallowed runtime licenses:', disallowed);
@@ -81,6 +94,8 @@ const md = [
   '# Third-Party Licenses',
   '',
   `Total packages scanned: **${entries.length}** (Runtime dependencies: **${runtimeEntries.length}**)`,
+  '',
+  '> Note: Platform-specific optional native packages (`@img/sharp-*`, `lightningcss-*`, `@rolldown/*`, `@esbuild/*`, `@rollup/*`, `@tailwindcss/oxide-*`) are omitted from the cross-platform table below. The Windows installer ships the `win32-x64` native binaries for `sharp` (`@img/sharp-win32-x64` / `libvips`, LGPL-3.0-or-later) and `ffmpeg-static` (GPL-3.0-or-later).',
   '',
   '## Runtime Dependencies',
   '',
@@ -96,15 +111,7 @@ const md = [
   '',
   '## Bundled FFmpeg (`ffmpeg-static`)',
   '',
-  '```',
-  ffmpegVersion,
-  '```',
-  '',
-  '### FFmpeg Build Configuration',
-  '',
-  '```',
-  ffmpegBuildconf,
-  '```',
+  'The exact FFmpeg version and `-buildconf` output for the bundled Windows binary are recorded in [docs/FFMPEG_BUILDCONF.txt](./FFMPEG_BUILDCONF.txt).',
   '',
   '## All Packages',
   '',
@@ -115,7 +122,11 @@ const md = [
 ];
 
 fs.mkdirSync(path.resolve('docs'), { recursive: true });
-fs.writeFileSync(path.resolve('docs/THIRD_PARTY_LICENSES.md'), md.join('\n'));
+fs.writeFileSync(
+  path.resolve('docs/THIRD_PARTY_LICENSES.md'),
+  md.join('\n').replace(/\r\n/g, '\n'),
+  'utf8',
+);
 
 console.log('Non-MIT/ISC/BSD/Apache packages:');
 for (const e of nonPermissive) {

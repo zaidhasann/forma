@@ -27,6 +27,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run build:main
       - run: npm test
+      - name: Check third-party licenses freshness
+        run: |
+          npm run license:check || {
+            echo "docs/THIRD_PARTY_LICENSES.md is stale. Run: npm ci && node scripts/generate-licenses.mjs and commit the result."
+            exit 1
+          }
 
   build-windows:
     needs: verify-ubuntu
@@ -42,8 +48,13 @@ jobs:
       - run: npm test
       - run: npm run manifest
       - run: git diff --exit-code src/shared/tools/verified.generated.json
-      - run: node scripts/generate-licenses.mjs
-      - run: git diff --exit-code docs/THIRD_PARTY_LICENSES.md
+      - name: Check third-party licenses freshness
+        shell: bash
+        run: |
+          npm run license:check || {
+            echo "docs/THIRD_PARTY_LICENSES.md is stale. Run: npm ci && node scripts/generate-licenses.mjs and commit the result."
+            exit 1
+          }
       - name: Verify tag matches package.json version
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh

@@ -1,6 +1,8 @@
 # Third-Party Licenses
 
-Total packages scanned: **358** (Runtime dependencies: **15**)
+Total packages scanned: **368** (Runtime dependencies: **16**)
+
+> Note: Platform-specific optional native packages (`@img/sharp-*`, `lightningcss-*`, `@rolldown/*`, `@esbuild/*`, `@rollup/*`, `@tailwindcss/oxide-*`) are omitted from the cross-platform table below. The Windows installer ships the `win32-x64` native binaries for `sharp` (`@img/sharp-win32-x64` / `libvips`, LGPL-3.0-or-later) and `ffmpeg-static` (GPL-3.0-or-later).
 
 ## Runtime Dependencies
 
@@ -20,6 +22,7 @@ Total packages scanned: **358** (Runtime dependencies: **15**)
 | pdfjs-dist | 5.6.205 | Apache-2.0 |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
+| regenerator-runtime | 0.14.1 | MIT |
 | sharp | 0.34.5 | Apache-2.0 |
 
 ## Non-Permissive / Copyleft / Other Licenses
@@ -29,7 +32,6 @@ Total packages scanned: **358** (Runtime dependencies: **15**)
 | @fontsource/noto-sans | 5.3.0 | OFL-1.1 |
 | @fontsource/noto-sans-devanagari | 5.3.0 | OFL-1.1 |
 | @fontsource/prompt | 5.3.0 | OFL-1.1 |
-| @img/sharp-win32-x64 | 0.34.5 | Apache-2.0 AND LGPL-3.0-or-later |
 | argparse | 2.0.1 | Python-2.0 |
 | chownr | 3.0.0 | BlueOak-1.0.0 |
 | ffmpeg-static | 5.3.0 | GPL-3.0-or-later |
@@ -37,12 +39,10 @@ Total packages scanned: **358** (Runtime dependencies: **15**)
 | isexe | 3.1.5 | BlueOak-1.0.0 |
 | jszip | 3.10.2 | (MIT OR GPL-3.0-or-later) |
 | lightningcss | 1.33.0 | MPL-2.0 |
-| lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 |
 | minimatch | 10.2.6 | BlueOak-1.0.0 |
 | minipass | 7.1.3 | BlueOak-1.0.0 |
 | mupdf | 1.28.6 | AGPL-3.0-or-later |
 | pako | 1.0.11 | (MIT AND Zlib) |
-| parse-cache-control | 1.0.1 | UNKNOWN |
 | sanitize-filename | 1.6.5 | WTFPL OR ISC |
 | sax | 1.6.1 | BlueOak-1.0.0 |
 | tar | 7.5.24 | BlueOak-1.0.0 |
@@ -52,80 +52,7 @@ Total packages scanned: **358** (Runtime dependencies: **15**)
 
 ## Bundled FFmpeg (`ffmpeg-static`)
 
-```
-ffmpeg version 6.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2023 the FFmpeg developers
-built with gcc 12.2.0 (Rev10, Built by MSYS2 project)
-configuration: --enable-gpl --enable-version3 --enable-static --pkg-config=pkgconf --disable-w32threads --disable-autodetect --enable-fontconfig --enable-iconv --enable-gnutls --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-ffnvcodec --enable-nvdec --enable-nvenc --enable-dxva2 --enable-d3d11va --enable-libvpl --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband
-libavutil      58. 29.100 / 58. 29.100
-libavcodec     60. 31.102 / 60. 31.102
-libavformat    60. 16.100 / 60. 16.100
-libavdevice    60.  3.100 / 60.  3.100
-libavfilter     9. 12.100 /  9. 12.100
-libswscale      7.  5.100 /  7.  5.100
-libswresample   4. 12.100 /  4. 12.100
-libpostproc    57.  3.100 / 57.  3.100
-```
-
-### FFmpeg Build Configuration
-
-```
-configuration:
-    --enable-gpl
-    --enable-version3
-    --enable-static
-    --pkg-config=pkgconf
-    --disable-w32threads
-    --disable-autodetect
-    --enable-fontconfig
-    --enable-iconv
-    --enable-gnutls
-    --enable-libxml2
-    --enable-gmp
-    --enable-bzlib
-    --enable-lzma
-    --enable-zlib
-    --enable-libsrt
-    --enable-libssh
-    --enable-libzmq
-    --enable-avisynth
-    --enable-sdl2
-    --enable-libwebp
-    --enable-libx264
-    --enable-libx265
-    --enable-libxvid
-    --enable-libaom
-    --enable-libopenjpeg
-    --enable-libvpx
-    --enable-mediafoundation
-    --enable-libass
-    --enable-libfreetype
-    --enable-libfribidi
-    --enable-libharfbuzz
-    --enable-libvidstab
-    --enable-libvmaf
-    --enable-libzimg
-    --enable-amf
-    --enable-cuda-llvm
-    --enable-cuvid
-    --enable-ffnvcodec
-    --enable-nvdec
-    --enable-nvenc
-    --enable-dxva2
-    --enable-d3d11va
-    --enable-libvpl
-    --enable-libgme
-    --enable-libopenmpt
-    --enable-libopencore-amrwb
-    --enable-libmp3lame
-    --enable-libtheora
-    --enable-libvo-amrwbenc
-    --enable-libgsm
-    --enable-libopencore-amrnb
-    --enable-libopus
-    --enable-libspeex
-    --enable-libvorbis
-    --enable-librubberband
-```
+The exact FFmpeg version and `-buildconf` output for the bundled Windows binary are recorded in [docs/FFMPEG_BUILDCONF.txt](./FFMPEG_BUILDCONF.txt).
 
 ## All Packages
 
@@ -151,7 +78,6 @@ configuration:
 | @hapi/tlds | 1.1.7 | BSD-3-Clause |
 | @hapi/topo | 6.0.2 | BSD-3-Clause |
 | @img/colour | 1.1.0 | MIT |
-| @img/sharp-win32-x64 | 0.34.5 | Apache-2.0 AND LGPL-3.0-or-later |
 | @isaacs/fs-minipass | 4.0.1 | ISC |
 | @jridgewell/gen-mapping | 0.3.13 | MIT |
 | @jridgewell/remapping | 2.3.5 | MIT |
@@ -169,14 +95,11 @@ configuration:
 | @peculiar/json-schema | 1.1.12 | MIT |
 | @peculiar/utils | 2.0.3 | MIT |
 | @peculiar/webcrypto | 1.7.2 | MIT |
-| @rolldown/binding-win32-x64-msvc | 1.3.4 | MIT |
-| @rolldown/pluginutils | 1.1.1 | MIT |
 | @sindresorhus/is | 4.6.0 | MIT |
 | @standard-schema/spec | 1.1.0 | MIT |
 | @szmarczak/http-timer | 4.0.6 | MIT |
 | @tailwindcss/node | 4.3.5 | MIT |
 | @tailwindcss/oxide | 4.3.5 | MIT |
-| @tailwindcss/oxide-win32-x64-msvc | 4.3.5 | MIT |
 | @tailwindcss/vite | 4.3.5 | MIT |
 | @types/adm-zip | 0.5.8 | MIT |
 | @types/cacheable-request | 6.0.3 | MIT |
@@ -190,6 +113,7 @@ configuration:
 | @types/keyv | 3.1.4 | MIT |
 | @types/ms | 2.1.0 | MIT |
 | @types/node | 25.9.12 | MIT |
+| @types/qrcode | 1.5.6 | MIT |
 | @types/react | 19.3.3 | MIT |
 | @types/react-dom | 19.3.0 | MIT |
 | @types/responselike | 1.0.3 | MIT |
@@ -232,6 +156,7 @@ configuration:
 | cacheable-lookup | 5.0.4 | MIT |
 | cacheable-request | 7.0.4 | MIT |
 | call-bind-apply-helpers | 1.0.2 | MIT |
+| camelcase | 5.3.1 | MIT |
 | caseless | 0.12.0 | Apache-2.0 |
 | chai | 6.3.0 | MIT |
 | chalk | 4.1.2 | MIT |
@@ -254,6 +179,7 @@ configuration:
 | cross-spawn | 7.1.2 | MIT |
 | csstype | 3.2.4 | MIT |
 | debug | 4.4.3 | MIT |
+| decamelize | 1.2.0 | MIT |
 | decompress-response | 6.0.0 | MIT |
 | defer-to-connect | 2.0.1 | MIT |
 | define-data-property | 1.1.4 | MIT |
@@ -261,6 +187,7 @@ configuration:
 | delayed-stream | 1.0.0 | MIT |
 | detect-libc | 2.1.2 | Apache-2.0 |
 | detect-node | 2.1.0 | MIT |
+| dijkstrajs | 1.0.3 | MIT |
 | dingbat-to-unicode | 1.0.2 | BSD-2-Clause |
 | dir-compare | 4.2.0 | MIT |
 | dmg-builder | 26.18.0 | MIT |
@@ -300,6 +227,7 @@ configuration:
 | fflate | 0.8.3 | MIT |
 | ffmpeg-static | 5.3.0 | GPL-3.0-or-later |
 | filelist | 1.0.6 | Apache-2.0 |
+| find-up | 4.1.0 | MIT |
 | fluent-ffmpeg | 2.1.3 | MIT |
 | follow-redirects | 1.16.3 | MIT |
 | form-data | 4.0.6 | MIT |
@@ -343,12 +271,13 @@ configuration:
 | json-stringify-safe | 5.0.1 | ISC |
 | json5 | 2.2.3 | MIT |
 | jsonfile | 4.0.0 | MIT |
+| jsqr | 1.4.0 | Apache-2.0 |
 | jszip | 3.10.2 | (MIT OR GPL-3.0-or-later) |
 | keyv | 4.5.4 | MIT |
 | lazy-val | 1.0.5 | MIT |
 | lie | 3.3.0 | MIT |
 | lightningcss | 1.33.0 | MPL-2.0 |
-| lightningcss-win32-x64-msvc | 1.33.0 | MPL-2.0 |
+| locate-path | 5.0.0 | MIT |
 | lodash | 4.18.1 | MIT |
 | lop | 0.4.2 | BSD-2-Clause |
 | lowercase-keys | 2.0.0 | MIT |
@@ -383,8 +312,11 @@ configuration:
 | option | 0.2.4 | BSD-2-Clause |
 | p-cancelable | 2.1.1 | MIT |
 | p-limit | 3.1.0 | MIT |
+| p-locate | 4.1.0 | MIT |
+| p-try | 2.2.0 | MIT |
 | pako | 1.0.11 | (MIT AND Zlib) |
-| parse-cache-control | 1.0.1 | UNKNOWN |
+| parse-cache-control | 1.0.1 | BSD |
+| path-exists | 4.0.0 | MIT |
 | path-is-absolute | 1.0.1 | MIT |
 | path-key | 3.1.1 | MIT |
 | pathe | 2.0.3 | MIT |
@@ -408,13 +340,16 @@ configuration:
 | pump | 3.0.4 | MIT |
 | pvtsutils | 1.3.6 | MIT |
 | pvutils | 1.2.0 | MIT |
+| qrcode | 1.5.4 | MIT |
 | quick-lru | 5.1.1 | MIT |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
 | read-binary-file-arch | 1.0.6 | MIT |
 | readable-stream | 2.3.8 | MIT |
+| regenerator-runtime | 0.14.1 | MIT |
 | require-directory | 2.1.1 | MIT |
 | require-from-string | 2.0.2 | MIT |
+| require-main-filename | 2.0.0 | ISC |
 | resedit | 1.7.2 | MIT |
 | resolve-alpn | 1.2.1 | MIT |
 | responselike | 2.0.1 | MIT |
@@ -430,6 +365,7 @@ configuration:
 | semver | 6.3.2 | ISC |
 | semver-compare | 1.0.0 | MIT |
 | serialize-error | 7.0.1 | MIT |
+| set-blocking | 2.0.0 | ISC |
 | setimmediate | 1.0.5 | MIT |
 | sharp | 0.34.5 | Apache-2.0 |
 | shebang-command | 2.0.0 | MIT |
@@ -445,8 +381,8 @@ configuration:
 | stackback | 0.0.2 | MIT |
 | stat-mode | 1.0.0 | MIT |
 | std-env | 4.3.0 | MIT |
-| string_decoder | 1.1.1 | MIT |
 | string-width | 4.2.3 | MIT |
+| string_decoder | 1.1.1 | MIT |
 | strip-ansi | 6.0.1 | MIT |
 | sumchecker | 3.0.1 | Apache-2.0 |
 | supports-color | 8.1.1 | MIT |
@@ -480,6 +416,7 @@ configuration:
 | wait-on | 9.5.1 | MIT |
 | webcrypto-core | 1.9.2 | MIT |
 | which | 5.0.0 | ISC |
+| which-module | 2.0.1 | ISC |
 | why-is-node-running | 2.3.0 | MIT |
 | wrap-ansi | 7.0.0 | MIT |
 | wrappy | 1.0.2 | ISC |

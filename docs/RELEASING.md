@@ -9,6 +9,7 @@
    npm run typecheck
    npm test
    npm run manifest
+   npm run license:check
    npm run build
    ```
 3. Commit and tag:
