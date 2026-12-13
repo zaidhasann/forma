@@ -5,6 +5,7 @@ import { ContributionSection } from '@/components/ContributionSection';
 import { FormaOrbLogo } from '@/components/FormaOrbLogo';
 import { Starfield } from '@/components/Starfield';
 import { SITE_CONFIG } from '@/lib/config';
+import { fetchLatestRelease } from '@/lib/github';
 import toolsData from '@/generated/tools.json';
 
 const FORMAT_SPEC = toolsData.categories.map((c) => ({
@@ -13,8 +14,8 @@ const FORMAT_SPEC = toolsData.categories.map((c) => ({
   formats: c.outputs.join(' · '),
 }));
 
-export default function HomePage() {
-  const hasDownload = Boolean(SITE_CONFIG.windowsDownloadUrl);
+export default async function HomePage() {
+  const release = await fetchLatestRelease();
   const hasGithub = Boolean(SITE_CONFIG.githubRepoUrl);
 
   return (
@@ -182,35 +183,62 @@ export default function HomePage() {
       {/* Download Section */}
       <section id="download" className="relative z-10 py-16 px-6">
         <div className="max-w-4xl mx-auto p-[1px] rounded-3xl bg-gradient-to-tr from-white/25 via-zinc-800/60 to-white/25">
-          <div className="p-8 sm:p-10 rounded-3xl bg-[#07090d]/85 backdrop-blur-2xl ring-1 ring-inset ring-white/[0.06] flex flex-col md:flex-row items-center justify-between gap-6">
-            <div>
-              <h2 className="text-xl sm:text-2xl font-semibold text-zinc-100">
-                Download Forma for Windows
-              </h2>
-              <p className="font-mono text-xs text-zinc-400 mt-1.5">
-                v{SITE_CONFIG.version} · Windows 10 / 11 (x64) · NSIS Installer
+          <div className="p-8 sm:p-10 rounded-3xl bg-[#07090d]/85 backdrop-blur-2xl ring-1 ring-inset ring-white/[0.06]">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+              <div>
+                <h2 className="text-xl sm:text-2xl font-semibold text-zinc-100">
+                  Download Forma for Windows
+                </h2>
+                <p className="font-mono text-xs text-zinc-400 mt-1.5">
+                  Windows 10 / 11, 64-bit · NSIS Installer
+                  {release ? ` · v${release.version} · ${release.sizeMb} · ${release.publishedDate}` : ''}
+                </p>
+              </div>
+
+              <div className="hidden md:block shrink-0">
+                {release ? (
+                  <a
+                    href={release.downloadUrl}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Download {release.fileName}
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center px-5 py-2.5 rounded-full bg-white/[0.05] border border-white/10 text-xs font-medium text-zinc-300">
+                    Coming soon
+                  </span>
+                )}
+              </div>
+
+              <p className="md:hidden text-xs text-zinc-400 text-center">
+                Forma is currently a Windows desktop application. Visit on your Windows PC to download.
               </p>
             </div>
 
-            <div className="hidden md:block shrink-0">
-              {hasDownload ? (
-                <a
-                  href={SITE_CONFIG.windowsDownloadUrl}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                  Download Forma-Setup.exe
-                </a>
-              ) : (
-                <p className="text-xs font-mono text-amber-400/90">
-                  Set NEXT_PUBLIC_DOWNLOAD_URL
+            {release && (
+              <div className="mt-6 pt-5 border-t border-white/[0.08] text-xs text-zinc-400 space-y-2">
+                {release.sha256 && (
+                  <p className="font-mono break-all">
+                    SHA-256: <span className="text-zinc-200">{release.sha256}</span>
+                  </p>
+                )}
+                <p>
+                  The installer is not code-signed yet, so Windows SmartScreen may show a warning. Choose More info, then Run anyway. You can verify the download with the SHA-256 above.
                 </p>
-              )}
-            </div>
-
-            <p className="md:hidden text-xs text-zinc-400 text-center">
-              Forma is currently a Windows desktop application. Visit on your Windows PC to download.
-            </p>
+                <p className="font-mono text-[11px] text-zinc-500">
+                  How to verify: <code className="text-zinc-300">certutil -hashfile {release.fileName} SHA256</code>
+                  {release.releaseUrl && (
+                    <>
+                      {' · '}
+                      <a href={release.releaseUrl} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">
+                        Release notes
+                      </a>
+                    </>
+                  )}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </section>

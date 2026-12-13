@@ -4,6 +4,12 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Dry-run version label (uploads artifact only, no release)'
+        required: false
+        default: 'dry-run'
 
 permissions:
   contents: write
@@ -38,9 +44,17 @@ jobs:
       - run: git diff --exit-code src/shared/tools/verified.generated.json
       - run: node scripts/generate-licenses.mjs
       - run: git diff --exit-code docs/THIRD_PARTY_LICENSES.md
+      - name: Verify tag matches package.json version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tagVer = "${{ github.ref_name }}" -replace '^v', ''
+          $pkgVer = (Get-Content package.json | ConvertFrom-Json).version
+          if ($tagVer -ne $pkgVer) { throw "Tag $tagVer != package.json $pkgVer" }
       - run: npm run build
-      - run: node scripts/smoke-packaged.mjs
       - run: npm run package
+      - run: npx electron-builder --win --dir --publish never
+      - run: node scripts/smoke-packaged.mjs
       - name: Generate SHA-256 checksum
         shell: pwsh
         run: |
@@ -49,8 +63,23 @@ jobs:
             $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
             "$hash  $($exe.Name)" | Out-File -FilePath "$($exe.FullName).sha256" -Encoding ascii
           }
-      - uses: softprops/action-gh-release@v2
+      - name: Upload dry-run artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
         with:
+          name: forma-windows-installer-${{ inputs.version }}
+          path: |
+            release/*.exe
+            release/*.sha256
+            LICENSE
+            docs/THIRD_PARTY_LICENSES.md
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
           files: |
             release/*.exe
             release/*.sha256
+            LICENSE
+            docs/THIRD_PARTY_LICENSES.md
