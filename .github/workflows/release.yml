@@ -14,6 +14,9 @@ on:
 permissions:
   contents: write
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   verify-ubuntu:
     runs-on: ubuntu-latest
@@ -64,7 +67,6 @@ jobs:
           if ($tagVer -ne $pkgVer) { throw "Tag $tagVer != package.json $pkgVer" }
       - run: npm run build
       - run: npm run package
-      - run: npx electron-builder --win --dir --publish never
       - run: node scripts/smoke-packaged.mjs
       - name: Generate SHA-256 checksum
         shell: pwsh
